@@ -2,6 +2,8 @@ import { Suspense } from "react";
 import { notFound } from "next/navigation";
 import { Nav } from "@/components/Nav";
 import { TradeForm } from "@/components/TradeForm";
+import { Screenshots } from "@/components/Screenshots";
+import { fmtDateTime } from "@/lib/time";
 import { deleteTrade } from "@/app/journal/actions";
 import { loadFormData, TRADE_SELECT, type TradeRow } from "@/lib/journal-data";
 
@@ -22,19 +24,31 @@ async function Trade({ params }: { params: Promise<{ id: string }> }) {
   if (!data) notFound();
   const trade = data as TradeRow;
 
+  const { data: shotRows } = await supabase
+    .from("trade_screenshots").select("id, storage_path").eq("trade_id", id).order("created_at");
+  const paths = (shotRows ?? []).map((s) => s.storage_path);
+  const { data: signed } = paths.length
+    ? await supabase.storage.from("screenshots").createSignedUrls(paths, 60 * 60)
+    : { data: [] };
+  const urlByPath = new Map((signed ?? []).map((s) => [s.path, s.signedUrl]));
+  const shots = (shotRows ?? []).map((s) => ({ ...s, url: urlByPath.get(s.storage_path) ?? null }));
+
   return (
     <>
       <Nav email={email} />
       <div className="mb-6 flex items-center justify-between">
         <h1 className="text-2xl font-semibold">
-          {trade.instrument} {trade.direction} · {new Date(trade.entry_time).toLocaleString()}
+          {trade.instrument} {trade.direction} · {fmtDateTime(trade.entry_time, { dateStyle: "medium", timeStyle: "short" })}
         </h1>
         <form action={deleteTrade}>
           <input type="hidden" name="id" value={trade.id} />
           <button className="text-sm text-zinc-500 hover:text-red-400">Delete trade</button>
         </form>
       </div>
-      <TradeForm trade={trade} checklistItems={checklistItems} accounts={accounts} />
+      <div className="space-y-10">
+        <Screenshots tradeId={trade.id} shots={shots} />
+        <TradeForm trade={trade} checklistItems={checklistItems} accounts={accounts} />
+      </div>
     </>
   );
 }

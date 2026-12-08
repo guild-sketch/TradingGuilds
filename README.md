@@ -6,7 +6,13 @@ A private trade log for MES and MNQ micro futures, built around the fractal mode
 - Every table has row-level security: each user sees only their own trades. No trade data lives in this repo.
 
 ## Setup
-1. Create a Supabase project and run `supabase/migrations/0001_journal.sql` in its SQL editor.
+1. Create a Supabase project and run each file in `supabase/migrations/` in order, in its SQL editor.
 2. In Supabase → Authentication, create your user, then turn off public sign-ups.
-3. Link Supabase to the Vercel project (Vercel Marketplace), which sets the env vars in `.env.example`.
+3. Add the env vars in `.env.example` to the Vercel project (`NEXT_PUBLIC_TIMEZONE` is optional, default America/Phoenix).
 4. `npm install && npm run dev`. Tests: `npm test`.
+
+## Features
+- Trade log for MES/MNQ with up to 3 exits, live P&L and R, fractal model checklist, review tags.
+- Screenshots per trade (private storage; drop, click or paste).
+- NinjaTrader 8 Trades-tab CSV import with duplicate protection and a profit cross-check; CSV export.
+- Journal filters: live/backtest, contract, side, wins/losses, timeframe pair, date range.

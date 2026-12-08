@@ -47,6 +47,9 @@ export async function saveTrade(_: SaveState, formData: FormData): Promise<SaveS
 export async function deleteTrade(formData: FormData) {
   const id = String(formData.get("id") ?? "");
   const supabase = await createClient();
+  // Remove the trade's screenshot files too; their rows cascade with the trade.
+  const { data: shots } = await supabase.from("trade_screenshots").select("storage_path").eq("trade_id", id);
+  if (shots?.length) await supabase.storage.from("screenshots").remove(shots.map((s) => s.storage_path));
   await supabase.from("trades").delete().eq("id", id);
   revalidatePath("/journal");
   redirect("/journal");
