@@ -45,3 +45,18 @@ input[type="date"]::-webkit-calendar-picker-indicator,
 input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
 
 input[type="checkbox"] { accent-color: var(--color-ice); }
+
+/* Slanted (chamfered) corners on every text box: top-left and bottom-right.
+   Unlayered, so it overrides Tailwind's rounded-* utilities on these elements. */
+:root { --cut: 9px; }
+:is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+  border-radius: var(--cut) 0 var(--cut) 0;
+  corner-shape: bevel;
+}
+/* Browsers without corner-shape: cut the corners with a clip path instead. */
+@supports not (corner-shape: bevel) {
+  :is(input:not([type="checkbox"], [type="radio"], [type="file"], [type="hidden"]), select, textarea) {
+    border-radius: 0;
+    clip-path: polygon(var(--cut) 0, 100% 0, 100% calc(100% - var(--cut)), calc(100% - var(--cut)) 100%, 0 100%, 0 var(--cut));
+  }
+}
