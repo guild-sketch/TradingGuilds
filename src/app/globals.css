@@ -1,26 +1,47 @@
 @import "tailwindcss";
 
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
-}
-
+/* "Ice" theme: black canvas, hairline borders, glass cards, one cold blue accent,
+   wide geometric display type for headings and labels. */
 @theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
-  }
+  --color-ink: #03080f;          /* inputs and raised surfaces */
+  --color-fg: #ecf3f8;           /* body text, slightly cool white */
+  --color-muted: #abb2b8;        /* secondary text */
+  --color-subtle: #889ba9;       /* tertiary text, placeholders */
+  --color-line: rgb(236 243 248 / 0.10);
+  --color-line-strong: rgb(236 243 248 / 0.16);
+  --color-glass: rgb(236 243 248 / 0.03);
+  --color-ice: #009ceb;          /* the one accent */
+  --color-ice-light: #60b0ff;
+  --color-gain: #2fd6a0;
+  --color-loss: #ff5a6a;
+  --font-sans: var(--font-inter), system-ui, sans-serif;
+  --font-display: var(--font-orbitron), var(--font-inter), system-ui, sans-serif;
 }
 
 body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(110% 560px at 50% -120px, rgb(0 156 235 / 0.16), transparent 70%),
+    #000;
+  background-attachment: fixed;
+  color: var(--color-fg);
+  font-family: var(--font-sans);
 }
+
+h1, h2 {
+  font-family: var(--font-display);
+  text-transform: uppercase;
+  letter-spacing: 0.02em;
+}
+
+::selection { background: rgb(0 156 235 / 0.35); }
+
+/* Thin glowing rule, used under the header and as section dividers */
+.glow-rule {
+  height: 1px;
+  background: linear-gradient(90deg, transparent 0%, rgb(0 156 235 / 0.7) 50%, transparent 100%);
+}
+
+input[type="date"]::-webkit-calendar-picker-indicator,
+input[type="datetime-local"]::-webkit-calendar-picker-indicator { filter: invert(0.8); }
+
+input[type="checkbox"] { accent-color: var(--color-ice); }

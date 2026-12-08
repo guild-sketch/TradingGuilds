@@ -6,7 +6,7 @@ import { loadFormData } from "@/lib/journal-data";
 export default function NewTradePage() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 p-6">
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <NewTrade />
       </Suspense>
     </main>
@@ -18,7 +18,7 @@ async function NewTrade() {
   return (
     <>
       <Nav email={email} />
-      <h1 className="mb-6 text-2xl font-semibold">Log a trade</h1>
+      <h1 className="mb-8 text-3xl font-bold tracking-wider">Log a trade</h1>
       <TradeForm checklistItems={checklistItems} accounts={accounts} />
     </>
   );

@@ -6,10 +6,10 @@ import { createClient } from "@/lib/supabase/server";
 export default function ImportPage() {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 p-6">
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <Header />
       </Suspense>
-      <h1 className="mb-6 text-2xl font-semibold">Import from NinjaTrader</h1>
+      <h1 className="mb-8 text-3xl font-bold tracking-wider">Import from NinjaTrader</h1>
       <ImportForm />
     </main>
   );

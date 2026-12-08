@@ -11,7 +11,7 @@ type Filters = { instrument?: string; direction?: string; outcome?: string; kind
 export default function JournalPage({ searchParams }: PageProps<"/journal">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 p-6">
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <JournalBody searchParams={searchParams} />
       </Suspense>
     </main>
@@ -65,11 +65,11 @@ async function JournalBody({ searchParams }: { searchParams: Promise<Record<stri
       <FilterBar f={f} setups={setups} />
 
       {trades.length === 0 ? (
-        <p className="text-zinc-400">No trades match. <Link href="/journal/new" className="text-emerald-400">Log your first one.</Link></p>
+        <p className="text-muted">No trades match. <Link href="/journal/new" className="text-ice-light hover:text-fg">Log your first one.</Link></p>
       ) : (
-        <div className="overflow-x-auto rounded-lg border border-zinc-800">
+        <div className="overflow-x-auto rounded-sm border border-line">
           <table className="w-full text-sm">
-            <thead className="bg-zinc-900 text-left text-xs uppercase text-zinc-400">
+            <thead className="bg-glass text-left font-display text-[10px] uppercase tracking-[0.15em] text-subtle">
               <tr>
                 <th className="px-3 py-2">Date</th><th className="px-3 py-2">Contract</th><th className="px-3 py-2">Side</th>
                 <th className="px-3 py-2 text-right">Size</th><th className="px-3 py-2">Setup</th>
@@ -78,17 +78,17 @@ async function JournalBody({ searchParams }: { searchParams: Promise<Record<stri
             </thead>
             <tbody>
               {trades.map(({ t, r }) => (
-                <tr key={t.id} className="border-t border-zinc-800 hover:bg-zinc-900">
+                <tr key={t.id} className="border-t border-line hover:bg-glass">
                   <td className="px-3 py-2">
                     <Link href={`/journal/${t.id}`} className="hover:underline">{fmtDateTime(t.entry_time)}</Link>
-                    {t.is_backtest && <span className="ml-2 rounded bg-zinc-800 px-1.5 text-xs text-zinc-400">backtest</span>}
+                    {t.is_backtest && <span className="ml-2 rounded bg-white/10 px-1.5 text-xs text-muted">backtest</span>}
                   </td>
                   <td className="px-3 py-2">{t.instrument}</td>
-                  <td className={`px-3 py-2 capitalize ${t.direction === "long" ? "text-emerald-400" : "text-red-400"}`}>{t.direction}</td>
+                  <td className={`px-3 py-2 capitalize ${t.direction === "long" ? "text-gain" : "text-loss"}`}>{t.direction}</td>
                   <td className="px-3 py-2 text-right">{t.contracts}</td>
-                  <td className="px-3 py-2 text-zinc-400">{[t.timeframe_pair, t.entry_candle].filter(Boolean).join(" · ") || "—"}</td>
+                  <td className="px-3 py-2 text-muted">{[t.timeframe_pair, t.entry_candle].filter(Boolean).join(" · ") || "—"}</td>
                   <td className="px-3 py-2 text-right">{r.rMultiple ?? "—"}</td>
-                  <td className={`px-3 py-2 text-right ${r.status === "open" ? "text-zinc-500" : r.netPnl >= 0 ? "text-emerald-400" : "text-red-400"}`}>
+                  <td className={`px-3 py-2 text-right ${r.status === "open" ? "text-subtle" : r.netPnl >= 0 ? "text-gain" : "text-loss"}`}>
                     {r.status === "open" ? "open" : money(r.netPnl)}{r.status === "partial" ? "*" : ""}
                   </td>
                   <td className="px-3 py-2">{t.followed_plan == null ? "—" : t.followed_plan ? "✓" : "✗"}</td>
@@ -104,15 +104,15 @@ async function JournalBody({ searchParams }: { searchParams: Promise<Record<stri
 
 function Stat({ title, value, tone }: { title: string; value: string; tone?: "pos" | "neg" }) {
   return (
-    <div className="rounded-lg border border-zinc-800 bg-zinc-900 p-4">
-      <div className="text-xs uppercase text-zinc-400">{title}</div>
-      <div className={`mt-1 text-xl font-semibold ${tone === "pos" ? "text-emerald-400" : tone === "neg" ? "text-red-400" : ""}`}>{value}</div>
+    <div className="rounded-sm border border-line bg-glass p-4">
+      <div className="font-display text-[10px] uppercase tracking-[0.18em] text-subtle">{title}</div>
+      <div className={`mt-2 font-display text-2xl font-semibold tracking-wide ${tone === "pos" ? "text-gain" : tone === "neg" ? "text-loss" : ""}`}>{value}</div>
     </div>
   );
 }
 
 function FilterBar({ f, setups }: { f: Filters; setups: string[] }) {
-  const sel = "rounded-md border border-zinc-700 bg-zinc-950 px-2 py-1.5 text-sm";
+  const sel = "rounded-sm border border-line-strong bg-ink px-2 py-1.5 text-sm";
   return (
     <form className="mb-4 flex flex-wrap items-end gap-2" method="get">
       <select name="kind" defaultValue={f.kind} className={sel}>
@@ -132,8 +132,8 @@ function FilterBar({ f, setups }: { f: Filters; setups: string[] }) {
       </select>
       <input type="date" name="from" defaultValue={f.from} className={sel} aria-label="From date" />
       <input type="date" name="to" defaultValue={f.to} className={sel} aria-label="To date" />
-      <button className="rounded-md border border-zinc-700 px-3 py-1.5 text-sm hover:bg-zinc-800">Filter</button>
-      <Link href="/journal" className="px-2 py-1.5 text-sm text-zinc-500 hover:text-zinc-300">Clear</Link>
+      <button className="rounded-sm border border-line-strong px-3 py-1.5 text-sm hover:bg-white/5">Filter</button>
+      <Link href="/journal" className="px-2 py-1.5 text-sm text-subtle hover:text-fg">Clear</Link>
     </form>
   );
 }

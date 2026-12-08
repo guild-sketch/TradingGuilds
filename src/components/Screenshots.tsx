@@ -56,10 +56,10 @@ export function Screenshots({ tradeId, shots }: { tradeId: string; shots: Shot[]
 
   return (
     <section className="space-y-3">
-      <h2 className="text-lg font-semibold">Screenshots</h2>
+      <h2 className="flex items-center gap-3 text-sm font-semibold tracking-[0.15em] before:h-3 before:w-0.5 before:bg-ice">Screenshots</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {shots.map((s) => (
-          <div key={s.id} className="group relative overflow-hidden rounded-md border border-zinc-800">
+          <div key={s.id} className="group relative overflow-hidden rounded-sm border border-line">
             {s.url && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={s.url} alt="Trade screenshot" className="aspect-video w-full cursor-zoom-in object-cover" onClick={() => setOpen(s.url)} />
@@ -67,14 +67,14 @@ export function Screenshots({ tradeId, shots }: { tradeId: string; shots: Shot[]
             <button onClick={() => remove(s)} className="absolute right-1 top-1 hidden rounded bg-black/70 px-2 text-xs text-red-300 group-hover:block">Delete</button>
           </div>
         ))}
-        <label className="flex aspect-video cursor-pointer flex-col items-center justify-center rounded-md border border-dashed border-zinc-700 text-sm text-zinc-500 hover:border-emerald-600"
+        <label className="flex aspect-video cursor-pointer flex-col items-center justify-center rounded-sm border border-dashed border-line-strong text-sm text-subtle hover:border-ice"
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => { e.preventDefault(); upload(Array.from(e.dataTransfer.files)); }}>
           <input type="file" accept="image/*" multiple className="hidden" onChange={(e) => upload(Array.from(e.target.files ?? []))} />
           {busy ? "Uploading…" : <>Drop, click, or paste (Ctrl+V)<span className="text-xs">PNG or JPG, up to 10 MB</span></>}
         </label>
       </div>
-      {error && <p className="text-sm text-red-400">{error}</p>}
+      {error && <p className="text-sm text-loss">{error}</p>}
       {open && (
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/90 p-6" onClick={() => setOpen(null)}>
           {/* eslint-disable-next-line @next/next/no-img-element */}

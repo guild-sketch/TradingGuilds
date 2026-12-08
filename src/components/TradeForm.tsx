@@ -17,8 +17,8 @@ const toLocalInput = (isoStr: string | null | undefined) => {
 };
 const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : "");
 
-const input = "w-full rounded-md border border-zinc-700 bg-zinc-950 px-3 py-2 text-sm";
-const label = "mb-1 block text-xs font-medium uppercase tracking-wide text-zinc-400";
+const input = "w-full rounded-sm border border-line-strong bg-ink px-3 py-2 text-sm placeholder:text-subtle outline-none transition-colors focus:border-ice";
+const label = "mb-1.5 block font-display text-[10px] font-medium uppercase tracking-[0.18em] text-subtle";
 
 export function TradeForm({
   trade,
@@ -93,21 +93,21 @@ export function TradeForm({
       {trade && <input type="hidden" name="id" value={trade.id} />}
 
       {state?.errors && (
-        <ul className="rounded-md border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
+        <ul className="rounded-sm border border-red-800 bg-red-950/50 p-3 text-sm text-red-300">
           {state.errors.map((e) => <li key={e}>{e}</li>)}
         </ul>
       )}
 
       {/* Execution */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Execution</h2>
+        <h2 className="flex items-center gap-3 text-sm font-semibold tracking-[0.15em] before:h-3 before:w-0.5 before:bg-ice">Execution</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <div>
             <span className={label}>Contract</span>
             <div className="flex gap-2">
               {(Object.keys(INSTRUMENTS) as Instrument[]).map((i) => (
                 <button type="button" key={i} onClick={() => setF({ ...f, instrument: i })}
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm ${f.instrument === i ? "border-emerald-500 bg-emerald-950" : "border-zinc-700"}`}>{i}</button>
+                  className={`flex-1 rounded-sm border px-3 py-2 text-sm ${f.instrument === i ? "border-ice bg-ice/15 text-fg" : "border-line-strong"}`}>{i}</button>
               ))}
             </div>
           </div>
@@ -116,7 +116,7 @@ export function TradeForm({
             <div className="flex gap-2">
               {(["long", "short"] as const).map((d) => (
                 <button type="button" key={d} onClick={() => setF({ ...f, direction: d })}
-                  className={`flex-1 rounded-md border px-3 py-2 text-sm capitalize ${f.direction === d ? (d === "long" ? "border-emerald-500 bg-emerald-950" : "border-red-500 bg-red-950") : "border-zinc-700"}`}>{d}</button>
+                  className={`flex-1 rounded-sm border px-3 py-2 text-sm capitalize ${f.direction === d ? (d === "long" ? "border-ice bg-ice/15 text-fg" : "border-red-500 bg-red-950") : "border-line-strong"}`}>{d}</button>
               ))}
             </div>
           </div>
@@ -143,31 +143,31 @@ export function TradeForm({
                 <input className={input} type="number" step={0.25} placeholder="Exit price" value={e.exit_price} onChange={(ev) => setExit(i, "exit_price", ev.target.value)} />
                 <input className={input} type="number" min={1} step={1} placeholder="Contracts" value={e.contracts} onChange={(ev) => setExit(i, "contracts", ev.target.value)} />
                 <input className={input} type="datetime-local" value={e.exit_time} onChange={(ev) => setExit(i, "exit_time", ev.target.value)} />
-                <button type="button" onClick={() => setExits(exits.filter((_, j) => j !== i))} className="px-2 text-zinc-500 hover:text-red-400" aria-label="Remove exit">×</button>
+                <button type="button" onClick={() => setExits(exits.filter((_, j) => j !== i))} className="px-2 text-subtle hover:text-loss" aria-label="Remove exit">×</button>
               </div>
             ))}
           </div>
           {exits.length < MAX_EXITS && (
             <button type="button" onClick={() => setExits([...exits, { exit_time: "", exit_price: "", contracts: "" }])}
-              className="mt-2 text-sm text-emerald-400 hover:text-emerald-300">+ Add exit</button>
+              className="mt-2 text-sm text-ice-light hover:text-fg">+ Add exit</button>
           )}
         </div>
 
         {preview && (
-          <div className="flex flex-wrap gap-6 rounded-md border border-zinc-800 bg-zinc-900 p-3 text-sm">
-            <span>Net <b className={preview.netPnl >= 0 ? "text-emerald-400" : "text-red-400"}>{money(preview.netPnl)}</b></span>
+          <div className="flex flex-wrap gap-6 rounded-sm border border-line bg-glass p-3 text-sm">
+            <span>Net <b className={preview.netPnl >= 0 ? "text-gain" : "text-loss"}>{money(preview.netPnl)}</b></span>
             <span>Gross {money(preview.grossPnl)}</span>
             <span>Avg points {preview.points}</span>
             <span>R {preview.rMultiple ?? "—"}</span>
             <span>Risk {preview.riskDollars != null ? money(preview.riskDollars) : "—"}</span>
-            <span className="text-zinc-500">{f.instrument}: ${pv}/point · {preview.status}{preview.openContracts > 0 ? ` (${preview.openContracts} open)` : ""}</span>
+            <span className="text-subtle">{f.instrument}: ${pv}/point · {preview.status}{preview.openContracts > 0 ? ` (${preview.openContracts} open)` : ""}</span>
           </div>
         )}
       </section>
 
       {/* Model */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Fractal model</h2>
+        <h2 className="flex items-center gap-3 text-sm font-semibold tracking-[0.15em] before:h-3 before:w-0.5 before:bg-ice">Fractal model</h2>
         <div className="grid grid-cols-2 gap-4 md:grid-cols-4">
           <label><span className={label}>HTF bias</span>
             <select className={input} value={f.htf_bias} onChange={set("htf_bias")}>
@@ -206,13 +206,13 @@ export function TradeForm({
 
       {/* Review */}
       <section className="space-y-4">
-        <h2 className="text-lg font-semibold">Review</h2>
+        <h2 className="flex items-center gap-3 text-sm font-semibold tracking-[0.15em] before:h-3 before:w-0.5 before:bg-ice">Review</h2>
         <div>
           <span className={label}>Followed the plan?</span>
           <div className="flex gap-2">
             {([[true, "Yes"], [false, "No"]] as const).map(([v, t]) => (
               <button type="button" key={t} onClick={() => setF({ ...f, followed_plan: f.followed_plan === v ? null : v })}
-                className={`rounded-md border px-4 py-1.5 text-sm ${f.followed_plan === v ? "border-emerald-500 bg-emerald-950" : "border-zinc-700"}`}>{t}</button>
+                className={`rounded-sm border px-4 py-1.5 text-sm ${f.followed_plan === v ? "border-ice bg-ice/15 text-fg" : "border-line-strong"}`}>{t}</button>
             ))}
           </div>
         </div>
@@ -227,7 +227,7 @@ export function TradeForm({
         </label>
       </section>
 
-      <button disabled={pending} className="rounded-md bg-emerald-600 px-6 py-2 font-medium hover:bg-emerald-500 disabled:opacity-50">
+      <button disabled={pending} className="rounded-sm bg-ice px-6 py-2.5 font-display text-xs font-semibold uppercase tracking-widest hover:bg-ice-light disabled:opacity-50">
         {pending ? "Saving…" : trade ? "Save changes" : "Log trade"}
       </button>
     </form>
@@ -241,7 +241,7 @@ function Chips({ title, options, selected, onToggle }: { title: string; options:
       <div className="flex flex-wrap gap-2">
         {options.map((o) => (
           <button type="button" key={o} onClick={() => onToggle(o)}
-            className={`rounded-full border px-3 py-1 text-xs ${selected.includes(o) ? "border-emerald-500 bg-emerald-950" : "border-zinc-700 text-zinc-400"}`}>{o}</button>
+            className={`rounded-full border px-3 py-1 text-xs ${selected.includes(o) ? "border-ice bg-ice/15 text-fg" : "border-line-strong text-muted"}`}>{o}</button>
         ))}
       </div>
     </div>

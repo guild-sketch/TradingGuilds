@@ -10,7 +10,7 @@ import { loadFormData, TRADE_SELECT, type TradeRow } from "@/lib/journal-data";
 export default function TradePage({ params }: PageProps<"/journal/[id]">) {
   return (
     <main className="mx-auto w-full max-w-5xl flex-1 p-6">
-      <Suspense fallback={<p className="text-zinc-500">Loading…</p>}>
+      <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <Trade params={params} />
       </Suspense>
     </main>
@@ -37,12 +37,12 @@ async function Trade({ params }: { params: Promise<{ id: string }> }) {
     <>
       <Nav email={email} />
       <div className="mb-6 flex items-center justify-between">
-        <h1 className="text-2xl font-semibold">
+        <h1 className="text-xl font-semibold tracking-wider">
           {trade.instrument} {trade.direction} · {fmtDateTime(trade.entry_time, { dateStyle: "medium", timeStyle: "short" })}
         </h1>
         <form action={deleteTrade}>
           <input type="hidden" name="id" value={trade.id} />
-          <button className="text-sm text-zinc-500 hover:text-red-400">Delete trade</button>
+          <button className="text-sm text-subtle hover:text-loss">Delete trade</button>
         </form>
       </div>
       <div className="space-y-10">
