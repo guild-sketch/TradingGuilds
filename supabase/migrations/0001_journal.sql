@@ -123,3 +123,10 @@ begin
 end $$;
 create trigger on_auth_user_created after insert on auth.users
   for each row execute function public.seed_new_user();
+
+-- Table privileges. Newer Supabase projects don't grant these automatically on
+-- tables created in the SQL editor, which shows up as "permission denied".
+-- Only signed-in users get access; RLS above still limits them to their own rows.
+grant usage on schema public to authenticated;
+grant select, insert, update, delete on all tables in schema public to authenticated;
+revoke all on all tables in schema public from anon;
