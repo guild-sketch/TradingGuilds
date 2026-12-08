@@ -76,6 +76,7 @@ begin
   select count(*), coalesce(sum(contracts), 0) into n, total
     from public.trade_exits where trade_id = new.trade_id and id <> new.id;
   select contracts into size from public.trades where id = new.trade_id;
+  if size is null then raise exception 'Trade not found'; end if;
   if n + 1 > 3 then raise exception 'A trade can have at most 3 exits'; end if;
   if total + new.contracts > size then raise exception 'Exits exceed trade size'; end if;
   return new;
