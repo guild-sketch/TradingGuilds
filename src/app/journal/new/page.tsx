@@ -14,12 +14,12 @@ export default function NewTradePage() {
 }
 
 async function NewTrade() {
-  const { checklistItems, accounts, email } = await loadFormData();
+  const { checklistItems, accounts, email, maxRisk } = await loadFormData();
   return (
     <>
       <Nav email={email} />
       <h1 className="mb-8 text-3xl font-bold tracking-wider">Log a trade</h1>
-      <TradeForm checklistItems={checklistItems} accounts={accounts} />
+      <TradeForm checklistItems={checklistItems} accounts={accounts} maxRisk={maxRisk} />
     </>
   );
 }

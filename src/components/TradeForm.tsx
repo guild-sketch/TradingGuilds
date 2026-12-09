@@ -24,10 +24,13 @@ export function TradeForm({
   trade,
   checklistItems,
   accounts,
+  maxRisk = null,
 }: {
   trade?: TradeRow;
   checklistItems: ChecklistItem[];
   accounts: Account[];
+  /** Per-trade risk cap from the playbook; the form warns (but still saves) above it. */
+  maxRisk?: number | null;
 }) {
   const [state, action, pending] = useActionState<SaveState, FormData>(saveTrade, null);
 
@@ -162,6 +165,11 @@ export function TradeForm({
             <span>Risk {preview.riskDollars != null ? money(preview.riskDollars) : "—"}</span>
             <span className="text-subtle">{f.instrument}: ${pv}/point · {preview.status}{preview.openContracts > 0 ? ` (${preview.openContracts} open)` : ""}</span>
           </div>
+        )}
+        {maxRisk != null && preview?.riskDollars != null && preview.riskDollars > maxRisk && (
+          <p className="border border-loss/40 bg-loss/10 p-3 text-sm text-loss">
+            Risk of {money(preview.riskDollars)} is over your playbook limit of {money(maxRisk)} per trade.
+          </p>
         )}
       </section>
 

@@ -4,10 +4,27 @@ import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
 
-type Shot = { id: string; storage_path: string; url: string | null };
+type Shot = { id: string; storage_path: string; url: string | null; caption?: string | null };
 const MAX_BYTES = 10 * 1024 * 1024;
 
-export function Screenshots({ tradeId, shots }: { tradeId: string; shots: Shot[] }) {
+/** Image gallery backed by private storage. Rows go into `table` with `extra` columns
+ *  (e.g. a trade_id); files live under <user id>/<folder>/. */
+export function Screenshots({
+  shots,
+  folder,
+  table = "trade_screenshots",
+  extra = {},
+  title = "Screenshots",
+  captions = false,
+}: {
+  shots: Shot[];
+  folder: string;
+  table?: "trade_screenshots" | "playbook_examples";
+  extra?: Record<string, string>;
+  title?: string;
+  /** Show an editable caption under each image (saved to the row's `caption`). */
+  captions?: boolean;
+}) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -25,10 +42,10 @@ export function Screenshots({ tradeId, shots }: { tradeId: string; shots: Shot[]
     for (const f of images) {
       if (f.size > MAX_BYTES) { setError(`${f.name} is over 10 MB.`); continue; }
       const ext = (f.type.split("/")[1] || "png").replace("jpeg", "jpg");
-      const path = `${uid}/${tradeId}/${crypto.randomUUID()}.${ext}`;
+      const path = `${uid}/${folder}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("screenshots").upload(path, f, { contentType: f.type });
       if (up.error) { setError("Upload failed: " + up.error.message); continue; }
-      const row = await supabase.from("trade_screenshots").insert({ trade_id: tradeId, storage_path: path });
+      const row = await supabase.from(table).insert({ ...extra, storage_path: path });
       if (row.error) setError("Saved the image but not its record: " + row.error.message);
     }
     setBusy(false);
@@ -38,8 +55,17 @@ export function Screenshots({ tradeId, shots }: { tradeId: string; shots: Shot[]
   async function remove(s: Shot) {
     const supabase = createClient();
     await supabase.storage.from("screenshots").remove([s.storage_path]);
-    await supabase.from("trade_screenshots").delete().eq("id", s.id);
+    await supabase.from(table).delete().eq("id", s.id);
     router.refresh();
+  }
+
+  async function saveCaption(s: Shot, value: string) {
+    const caption = value.trim() || null;
+    if (caption === (s.caption ?? null)) return;
+    const supabase = createClient();
+    const res = await supabase.from(table).update({ caption }).eq("id", s.id);
+    if (res.error) setError("Couldn't save the caption: " + res.error.message);
+    else router.refresh();
   }
 
   // Paste a chart screenshot straight from the clipboard (e.g. TradingView's copy-image).
@@ -56,13 +82,28 @@ export function Screenshots({ tradeId, shots }: { tradeId: string; shots: Shot[]
 
   return (
     <section className="space-y-3">
-      <h2 className="flex items-center gap-3 text-sm font-semibold tracking-[0.15em] before:h-3 before:w-0.5 before:bg-ice">Screenshots</h2>
+      <h2 className="flex items-center gap-3 text-sm font-semibold tracking-[0.15em] before:h-3 before:w-0.5 before:bg-ice">{title}</h2>
       <div className="grid grid-cols-2 gap-3 md:grid-cols-3">
         {shots.map((s) => (
           <div key={s.id} className="group relative overflow-hidden rounded-sm border border-line">
             {s.url && (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={s.url} alt="Trade screenshot" className="aspect-video w-full cursor-zoom-in object-cover" onClick={() => setOpen(s.url)} />
+              <img src={s.url} alt={s.caption || title} className="aspect-video w-full cursor-zoom-in object-cover" onClick={() => setOpen(s.url)} />
+            )}
+            {captions ? (
+              <div className="border-t border-line p-1.5">
+                <input
+                  defaultValue={s.caption ?? ""}
+                  placeholder="Caption: what made this A+?"
+                  aria-label="Caption"
+                  maxLength={200}
+                  onBlur={(e) => saveCaption(s, e.target.value)}
+                  onKeyDown={(e) => { if (e.key === "Enter") e.currentTarget.blur(); }}
+                  className="w-full border border-line bg-ink/60 px-2 py-1 text-xs text-muted focus:border-ice focus:text-fg focus:outline-none"
+                />
+              </div>
+            ) : (
+              s.caption && <div className="border-t border-line px-2 py-1 text-xs text-muted">{s.caption}</div>
             )}
             <button onClick={() => remove(s)} className="absolute right-1 top-1 hidden rounded bg-black/70 px-2 text-xs text-red-300 group-hover:block">Delete</button>
           </div>

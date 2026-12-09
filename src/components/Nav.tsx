@@ -16,6 +16,7 @@ export function Nav({ email }: { email?: string }) {
           <NavLink href="/today">Today</NavLink>
           <NavLink href="/resources">Resources</NavLink>
           {signedIn && <NavLink href="/journal">Journal</NavLink>}
+          {signedIn && <NavLink href="/playbook">Playbook</NavLink>}
           {signedIn && <NavLink href="/journal/import">Import</NavLink>}
           {/* A plain link: this is a file download from a route handler, not a page. */}
           {signedIn && <a href="/journal/export" download className={plain}>Export</a>}
