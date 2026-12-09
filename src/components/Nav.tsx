@@ -9,7 +9,7 @@ export function Nav({ email }: { email?: string }) {
   return (
     <header className="mb-10">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4">
-        <nav className="flex flex-wrap items-center gap-x-8 gap-y-2">
+        <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
           <Link href="/today" className="font-display text-base font-bold uppercase tracking-[0.25em]">
             Trading<span className="text-ice"> Guild</span>
           </Link>
@@ -18,6 +18,7 @@ export function Nav({ email }: { email?: string }) {
           {signedIn && <NavLink href="/journal">Journal</NavLink>}
           {signedIn && <NavLink href="/review">Review</NavLink>}
           {signedIn && <NavLink href="/stats">Stats</NavLink>}
+          {signedIn && <NavLink href="/backtest">Backtest</NavLink>}
           {signedIn && <NavLink href="/playbook">Playbook</NavLink>}
         </nav>
         <div className="flex items-center gap-6">

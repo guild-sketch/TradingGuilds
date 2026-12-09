@@ -21,4 +21,5 @@ A private trade log for MES and MNQ micro futures, built around the fractal mode
 - Private **Playbook**: written rules, risk limits, an editable entry checklist and A+ example charts.
 - Private **Daily review**: pre-market plan, post-session review and rule-break flags, on a month calendar shaded by P&L.
 - Private **Stats**: equity curve, heat maps (day × time, session × timeframe pair) and breakdowns by plan, setup, mistakes and more.
+- Private **Backtest** sessions: one question per session, a fast replay logger (context carries over between setups), results in R with likely ranges, an R curve, breakdowns by candle, bias, checklist and session, and a side-by-side with live trades. Backtest trades stay out of live stats and daily reviews.
 - Private **Market map** on Today: index, sector and cross-asset ETFs coloured by today's % change (Finnhub free tier, owner-only because its free data is for personal use).

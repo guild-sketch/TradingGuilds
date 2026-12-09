@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { fmtR } from "@/lib/backtest";
 import { money } from "@/lib/trades";
 
 export type EquityDatum = { n: number; label: string; pnl: number; cum: number };
@@ -14,11 +15,27 @@ function niceStep(span: number) {
   const pow = 10 ** Math.floor(Math.log10(raw));
   return [1, 2, 2.5, 5, 10].map((m) => m * pow).find((s) => s >= raw)!;
 }
-const compact = (v: number) =>
+const compactUsd = (v: number) =>
   Math.abs(v) >= 10000 ? `${v < 0 ? "-" : ""}$${Math.round(Math.abs(v) / 1000)}K` : money(v).replace(".00", "");
+const compactR = (v: number) => `${v < 0 ? "−" : ""}${Math.abs(Math.round(v * 10) / 10)}R`;
 
-/** Running P&L across closed trades. Hover, tap or use the arrow keys to read any point. */
-export function EquityChart({ points }: { points: EquityDatum[] }) {
+/**
+ * Running total across closed trades, in dollars or in R. Hover, tap or use the arrow keys
+ * to read any point.
+ */
+export function EquityChart({
+  points,
+  unit = "usd",
+  title = "Equity curve",
+  subtitle = "Running net P&L, one step per closed trade.",
+}: {
+  points: EquityDatum[];
+  unit?: "usd" | "r";
+  title?: string;
+  subtitle?: string;
+}) {
+  const fmt = unit === "r" ? (v: number) => fmtR(v) : money;
+  const compact = unit === "r" ? compactR : compactUsd;
   const wrap = useRef<HTMLDivElement>(null);
   const [width, setWidth] = useState(900);
   const [active, setActive] = useState<number | null>(null);
@@ -62,8 +79,8 @@ export function EquityChart({ points }: { points: EquityDatum[] }) {
     <figure className="border border-line bg-glass p-5">
       <figcaption className="mb-4 flex items-baseline justify-between gap-4">
         <div>
-          <div className="font-display text-[10px] uppercase tracking-[0.18em] text-ice">Equity curve</div>
-          <p className="mt-1 text-xs text-subtle">Running net P&amp;L, one step per closed trade.</p>
+          <div className="font-display text-[10px] uppercase tracking-[0.18em] text-ice">{title}</div>
+          <p className="mt-1 text-xs text-subtle">{subtitle}</p>
         </div>
         <button type="button" onClick={() => setTable(!table)} className="font-display text-[10px] uppercase tracking-widest text-subtle hover:text-fg">
           {table ? "Show chart" : "Show table"}
@@ -86,8 +103,8 @@ export function EquityChart({ points }: { points: EquityDatum[] }) {
                 <tr key={p.n} className="border-t border-line">
                   <td className="py-1.5 pr-3 text-subtle">{p.n}</td>
                   <td className="py-1.5 pr-3">{p.label}</td>
-                  <td className="py-1.5 pr-3 text-right">{money(p.pnl)}</td>
-                  <td className="py-1.5 text-right">{money(p.cum)}</td>
+                  <td className="py-1.5 pr-3 text-right">{fmt(p.pnl)}</td>
+                  <td className="py-1.5 text-right">{fmt(p.cum)}</td>
                 </tr>
               ))}
             </tbody>
@@ -98,7 +115,7 @@ export function EquityChart({ points }: { points: EquityDatum[] }) {
           ref={wrap}
           tabIndex={0}
           role="img"
-          aria-label={`Equity curve over ${points.length} closed trades, ending at ${money(last.cum)}. Use the arrow keys to step through trades, or show the table.`}
+          aria-label={`${title} over ${points.length} closed trades, ending at ${fmt(last.cum)}. Use the arrow keys to step through trades, or show the table.`}
           className="relative touch-pan-y outline-none focus-visible:outline focus-visible:outline-1 focus-visible:outline-ice"
           onPointerMove={(e) => pick(e.clientX)}
           onPointerDown={(e) => pick(e.clientX)}
@@ -126,7 +143,7 @@ export function EquityChart({ points }: { points: EquityDatum[] }) {
             <path d={area} fill="var(--color-viz-pos)" fillOpacity={0.1} />
             <path d={line} fill="none" stroke="var(--color-viz-pos)" strokeWidth={2} strokeLinejoin="round" strokeLinecap="round" />
             <circle cx={x(last.n)} cy={y(last.cum)} r={4} fill="var(--color-viz-pos)" stroke={SURFACE} strokeWidth={2} />
-            <text x={x(last.n) + 10} y={y(last.cum)} dy="0.32em" className="fill-fg text-xs font-semibold tabular-nums">{money(last.cum)}</text>
+            <text x={x(last.n) + 10} y={y(last.cum)} dy="0.32em" className="fill-fg text-xs font-semibold tabular-nums">{fmt(last.cum)}</text>
             {a && (
               <g>
                 <line x1={x(a.n)} x2={x(a.n)} y1={M.top} y2={M.top + ph} stroke="var(--color-viz-axis)" strokeWidth={1} shapeRendering="crispEdges" />
@@ -139,11 +156,11 @@ export function EquityChart({ points }: { points: EquityDatum[] }) {
               className="pointer-events-none absolute z-10 min-w-40 border border-line-strong bg-ink/95 px-3 py-2 text-xs shadow-lg"
               style={{ left: Math.min(x(a.n) + 12, width - 180), top: Math.max(0, y(a.cum) - 72) }}
             >
-              <div className="text-sm font-semibold tabular-nums text-fg">{money(a.cum)}</div>
+              <div className="text-sm font-semibold tabular-nums text-fg">{fmt(a.cum)}</div>
               <div className="mt-0.5 text-muted">Trade {a.n} · {a.label}</div>
               <div className="mt-1 flex items-center gap-2 text-muted">
                 <span className="inline-block h-0.5 w-3" style={{ background: a.pnl >= 0 ? "var(--color-viz-pos)" : "var(--color-viz-neg)" }} />
-                This trade <span className="tabular-nums text-fg">{money(a.pnl)}</span>
+                This trade <span className="tabular-nums text-fg">{fmt(a.pnl)}</span>
               </div>
             </div>
           )}

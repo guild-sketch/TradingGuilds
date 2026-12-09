@@ -1,7 +1,9 @@
 "use client";
 
+import Link from "next/link";
 import { useActionState, useMemo, useState } from "react";
 import { saveTrade, type SaveState } from "@/app/journal/actions";
+import { fromLocalInput, toLocalInput } from "@/lib/datetime-input";
 import { computeTrade, INSTRUMENTS, MAX_EXITS, type Instrument } from "@/lib/pnl";
 import { EMOTIONS, MISTAKES, money, SESSIONS, TIMEFRAME_PAIRS, type TradeRow } from "@/lib/trades";
 
@@ -9,13 +11,6 @@ type ChecklistItem = { id: string; label: string };
 type Account = { id: string; name: string };
 type ExitDraft = { exit_time: string; exit_price: string; contracts: string };
 
-// <input type="datetime-local"> works in local time; the database stores UTC.
-const toLocalInput = (isoStr: string | null | undefined) => {
-  if (!isoStr) return "";
-  const d = new Date(isoStr);
-  return new Date(d.getTime() - d.getTimezoneOffset() * 60000).toISOString().slice(0, 16);
-};
-const fromLocalInput = (v: string) => (v ? new Date(v).toISOString() : "");
 
 const input = "w-full rounded-sm border border-line-strong bg-ink px-3 py-2 text-sm placeholder:text-subtle outline-none transition-colors focus:border-ice";
 const label = "mb-1.5 block font-display text-[10px] font-medium uppercase tracking-[0.18em] text-subtle";
@@ -230,10 +225,17 @@ export function TradeForm({
         <label className="block"><span className={label}>Notes</span>
           <textarea className={`${input} min-h-32`} value={f.notes} onChange={set("notes")} placeholder="What did you see? What would you do differently?" />
         </label>
-        <label className="flex items-center gap-2 text-sm">
-          <input type="checkbox" checked={f.is_backtest} onChange={(e) => setF({ ...f, is_backtest: e.target.checked })} />
-          This is a backtest trade (kept separate from live stats)
-        </label>
+        {trade?.backtest_session_id ? (
+          <p className="text-sm text-muted">
+            Backtest trade, part of a{" "}
+            <Link href={`/backtest/${trade.backtest_session_id}`} className="text-ice-light hover:text-fg">backtest session</Link>.
+          </p>
+        ) : (
+          <label className="flex items-center gap-2 text-sm">
+            <input type="checkbox" checked={f.is_backtest} onChange={(e) => setF({ ...f, is_backtest: e.target.checked })} />
+            This is a backtest trade (kept separate from live stats)
+          </label>
+        )}
       </section>
 
       <button disabled={pending} className="rounded-sm bg-ice px-6 py-2.5 font-display text-xs font-semibold uppercase tracking-widest hover:bg-ice-light disabled:opacity-50">

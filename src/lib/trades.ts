@@ -26,6 +26,8 @@ export interface TradePayload {
 
 export interface TradeRow extends Omit<TradePayload, "exits"> {
   id: string;
+  /** Set when the trade belongs to a backtest session (phase 4). */
+  backtest_session_id?: string | null;
   trade_exits: { id: string; exit_time: string | null; exit_price: number; contracts: number }[];
 }
 

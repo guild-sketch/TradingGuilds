@@ -50,7 +50,14 @@ export async function deleteTrade(formData: FormData) {
   // Remove the trade's screenshot files too; their rows cascade with the trade.
   const { data: shots } = await supabase.from("trade_screenshots").select("storage_path").eq("trade_id", id);
   if (shots?.length) await supabase.storage.from("screenshots").remove(shots.map((s) => s.storage_path));
+  const { data: t } = await supabase.from("trades").select("backtest_session_id").eq("id", id).maybeSingle();
   await supabase.from("trades").delete().eq("id", id);
   revalidatePath("/journal");
+  // A trade from a backtest session goes back to its session; anything else to the journal.
+  const session = (t as { backtest_session_id?: string | null } | null)?.backtest_session_id;
+  if (session) {
+    revalidatePath(`/backtest/${session}`);
+    redirect(`/backtest/${session}`);
+  }
   redirect("/journal");
 }
