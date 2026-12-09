@@ -8,7 +8,7 @@ A private trade log for MES and MNQ micro futures, built around the fractal mode
 ## Setup
 1. Create a Supabase project and run each file in `supabase/migrations/` in order, in its SQL editor.
 2. In Supabase → Authentication, create your user, then turn off public sign-ups.
-3. Add the env vars in `.env.example` to the Vercel project (`NEXT_PUBLIC_TIMEZONE` is optional, default America/Phoenix).
+3. Add the env vars in `.env.example` to the Vercel project (`NEXT_PUBLIC_TIMEZONE` is optional, default America/Phoenix; `FINNHUB_API_KEY` is optional and turns on the ETF market map).
 4. `npm install && npm run dev`. Tests: `npm test`.
 
 ## Features
@@ -18,3 +18,7 @@ A private trade log for MES and MNQ micro futures, built around the fractal mode
 - Screenshots per trade (private storage; drop, click or paste).
 - NinjaTrader 8 Trades-tab CSV import with duplicate protection and a profit cross-check; CSV export.
 - Journal filters: live/backtest, contract, side, wins/losses, timeframe pair, date range.
+- Private **Playbook**: written rules, risk limits, an editable entry checklist and A+ example charts.
+- Private **Daily review**: pre-market plan, post-session review and rule-break flags, on a month calendar shaded by P&L.
+- Private **Stats**: equity curve, heat maps (day × time, session × timeframe pair) and breakdowns by plan, setup, mistakes and more.
+- Private **Market map** on Today: index, sector and cross-asset ETFs coloured by today's % change (Finnhub free tier, owner-only because its free data is for personal use).

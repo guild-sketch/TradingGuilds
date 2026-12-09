@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { connection } from "next/server";
 import { Suspense } from "react";
+import { MarketMap } from "@/components/MarketMap";
 import { Nav } from "@/components/Nav";
 import { dayKey, groupByDay, type CalendarEvent } from "@/lib/calendar";
 import { parseNtTime } from "@/lib/ninjatrader";
@@ -60,6 +61,10 @@ async function Today() {
         </div>
       </section>
 
+      <Suspense fallback={null}>
+        <MarketMapSection />
+      </Suspense>
+
       <section className="space-y-4">
         <SectionTitle>Economic calendar</SectionTitle>
         {!cal.ok ? (
@@ -104,6 +109,18 @@ async function Today() {
         </div>
       </section>
     </div>
+  );
+}
+
+/** Private to the signed-in owner; renders nothing for visitors. */
+async function MarketMapSection() {
+  const map = await MarketMap();
+  if (!map) return null;
+  return (
+    <section className="space-y-4">
+      <SectionTitle>Market map</SectionTitle>
+      {map}
+    </section>
   );
 }
 

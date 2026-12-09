@@ -2,6 +2,7 @@
 // to free sources. Failures are cached briefly so a flaky source retries soon.
 import { cacheLife } from "next/cache";
 import { CALENDAR_URL, normalizeCalendar, type CalendarEvent } from "./calendar";
+import { ETFS, normalizeQuote, type EtfQuote } from "./etfs";
 import { parseFeed, type FeedItem } from "./rss";
 import { channelIdFromHtml, channelRef } from "./youtube";
 
@@ -86,4 +87,34 @@ export async function getChannelUploads(url: string, limit = 4): Promise<FeedIte
   if (items.length) cacheLife("hours");
   else cacheLife("minutes");
   return items;
+}
+
+export type EtfResult = { ok: true; quotes: EtfQuote[] } | { ok: false; reason: "no-key" | "unavailable"; quotes: EtfQuote[] };
+
+/**
+ * Latest quotes for the ETF market map, from Finnhub's free tier (60 calls a minute;
+ * this makes one call per ETF and is cached for about a minute). Without a
+ * FINNHUB_API_KEY it reports "no-key" so the page can say what's missing.
+ */
+export async function getEtfQuotes(): Promise<EtfResult> {
+  "use cache";
+  cacheLife("minutes");
+  const key = process.env.FINNHUB_API_KEY;
+  if (!key) return { ok: false, reason: "no-key", quotes: [] };
+  const results = await Promise.all(
+    ETFS.map(async (etf) => {
+      try {
+        const res = await fetch(`https://finnhub.io/api/v1/quote?symbol=${encodeURIComponent(etf.symbol)}`, {
+          // The key goes in a header, not the URL, so it stays out of logs
+          headers: { "X-Finnhub-Token": key, "User-Agent": UA, Accept: "application/json" },
+          signal: AbortSignal.timeout(8000),
+        });
+        return res.ok ? normalizeQuote(etf, await res.json()) : null;
+      } catch {
+        return null;
+      }
+    }),
+  );
+  const quotes = results.filter((q): q is EtfQuote => q !== null);
+  return quotes.length ? { ok: true, quotes } : { ok: false, reason: "unavailable", quotes: [] };
 }
