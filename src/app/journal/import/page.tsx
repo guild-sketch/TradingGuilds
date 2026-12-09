@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { Suspense } from "react";
 import { Nav } from "@/components/Nav";
 import { ImportForm } from "@/components/ImportForm";
@@ -9,7 +10,8 @@ export default function ImportPage() {
       <Suspense fallback={<p className="text-subtle">Loading…</p>}>
         <Header />
       </Suspense>
-      <h1 className="mb-8 text-3xl font-bold tracking-wider">Import from NinjaTrader</h1>
+      <Link href="/journal" className="text-sm text-subtle hover:text-fg">← Journal</Link>
+      <h1 className="mb-8 mt-2 text-3xl font-bold tracking-wider">Import from NinjaTrader</h1>
       <ImportForm />
     </main>
   );

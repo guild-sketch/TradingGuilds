@@ -18,6 +18,7 @@ export default function JournalPage({ searchParams }: PageProps<"/journal">) {
   );
 }
 
+const tool = "border border-line-strong px-3 py-1.5 font-display text-[10px] uppercase tracking-widest text-muted transition-colors hover:border-ice hover:text-fg";
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) || undefined;
 
 async function JournalBody({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
@@ -55,6 +56,14 @@ async function JournalBody({ searchParams }: { searchParams: Promise<Record<stri
   return (
     <>
       <Nav email={claims?.claims?.email as string | undefined} />
+      <div className="mb-6 flex flex-wrap items-end justify-between gap-4">
+        <h1 className="text-3xl font-bold tracking-wider">Journal</h1>
+        <div className="flex gap-2">
+          <Link href="/journal/import" className={tool}>Import CSV</Link>
+          {/* A plain link: this is a file download from a route handler, not a page. */}
+          <a href="/journal/export" download className={tool}>Export CSV</a>
+        </div>
+      </div>
       <div className="mb-6 grid grid-cols-2 gap-4 md:grid-cols-4">
         <Stat title={f.kind === "backtest" ? "Net P&L (backtest)" : f.kind === "all" ? "Net P&L (all)" : "Net P&L (live)"} value={money(net)} tone={net >= 0 ? "pos" : "neg"} />
         <Stat title="Closed trades" value={String(closed.length)} />

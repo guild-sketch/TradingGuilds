@@ -82,7 +82,8 @@ export function TradeForm({
     ...f,
     entry_time: fromLocalInput(f.entry_time),
     account_id: f.account_id || null,
-    checklist,
+    // Record every rule shown, ticked or not, so the daily review can tell what was skipped.
+    checklist: { ...checklist, ...Object.fromEntries(checklistItems.map((c) => [c.id, !!checklist[c.id]])) },
     emotions,
     mistakes,
     exits: exits.map((e) => ({ ...e, exit_time: fromLocalInput(e.exit_time) })),
