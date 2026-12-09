@@ -20,10 +20,13 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims;
   const path = request.nextUrl.pathname;
 
-  if (!signedIn && path !== "/login") {
+  // Public pages: the resource guide and the daily page. Everything else needs a login.
+  const isPublic = path === "/today" || path === "/resources" || path === "/login";
+  if (path === "/") return NextResponse.redirect(new URL("/today", request.url));
+  if (!signedIn && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (signedIn && (path === "/login" || path === "/")) {
+  if (signedIn && path === "/login") {
     return NextResponse.redirect(new URL("/journal", request.url));
   }
   return response;
