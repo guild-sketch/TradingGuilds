@@ -133,3 +133,14 @@ export async function removeBacktestTrade(fd: FormData) {
   revalidatePath(`/backtest/${sessionId}`);
   revalidatePath("/backtest");
 }
+
+/** Removes an uploaded market-data file and its record. */
+export async function deleteBarSet(fd: FormData) {
+  const id = String(fd.get("id") ?? "");
+  if (!UUID.test(id)) return;
+  const supabase = await createClient();
+  const { data } = await supabase.from("bar_sets").select("storage_path").eq("id", id).maybeSingle();
+  if (data?.storage_path) await supabase.storage.from("market-data").remove([data.storage_path]);
+  await supabase.from("bar_sets").delete().eq("id", id);
+  revalidatePath("/backtest/data");
+}

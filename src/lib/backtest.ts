@@ -173,3 +173,14 @@ export function verdict(s: RSummary): Verdict {
 
 /** Is `ymd` a real calendar date in YYYY-MM-DD form? */
 export const isDate = (ymd: string) => /^\d{4}-\d{2}-\d{2}$/.test(ymd) && !Number.isNaN(new Date(ymd + "T00:00:00Z").getTime()) && new Date(ymd + "T00:00:00Z").toISOString().startsWith(ymd);
+
+export type BarSetRow = {
+  id: string;
+  instrument: "MES" | "MNQ";
+  label: string;
+  first_bar: string;
+  last_bar: string;
+  bar_count: number;
+  storage_path: string;
+  created_at: string;
+};

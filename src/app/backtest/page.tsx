@@ -62,6 +62,10 @@ async function Sessions() {
         ))}
       </ol>
 
+      <p className="-mt-6 mb-10 text-sm text-muted">
+        Replaying on this site? <Link href="/backtest/data" className="text-ice-light hover:text-fg">Add NinjaTrader market data</Link>, then open a session and choose Bar replay.
+      </p>
+
       <details open={sessions.length === 0} className="group mb-10 border border-line bg-glass">
         <summary className="cursor-pointer list-none px-5 py-4 font-display text-[11px] uppercase tracking-[0.18em] text-ice-light hover:text-fg">
           <span className="group-open:hidden">+ New session</span><span className="hidden group-open:inline">New session</span>

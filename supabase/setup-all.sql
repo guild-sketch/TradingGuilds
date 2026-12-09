@@ -1,4 +1,5 @@
--- Trading Guild: the whole database, migrations 0001 to 0007, in one script.
+-- Trading Guild: the whole database in one script (migrations 0001 to 0008). It is kept up to
+-- date as new migrations are added, so this is the only file you need to run.
 -- Safe to run more than once and in any state, including a project that already has some or
 -- all of it: tables, columns, policies and triggers are only created when missing, and
 -- starter rows are skipped when they already exist. Nothing is deleted.
@@ -405,6 +406,41 @@ alter table public.trades add constraint trades_session_is_backtest
 create index if not exists trades_backtest_session_idx
   on public.trades (backtest_session_id) where backtest_session_id is not null;
 
+-- ===== 0008: market data for the bar replay =====
+-- Minute bars from NinjaTrader, stored gzipped in a private bucket, one row per upload.
+
+create table if not exists public.bar_sets (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null default auth.uid() references auth.users on delete cascade,
+  instrument text not null check (instrument in ('MES', 'MNQ')),
+  label text not null check (char_length(label) between 1 and 120),
+  first_bar timestamptz not null,
+  last_bar timestamptz not null,
+  bar_count int not null check (bar_count > 0),
+  storage_path text not null,
+  created_at timestamptz not null default now()
+);
+
+alter table public.bar_sets enable row level security;
+drop policy if exists "owner only" on public.bar_sets;
+create policy "owner only" on public.bar_sets for all to authenticated
+  using ((select auth.uid()) = user_id) with check ((select auth.uid()) = user_id);
+
+grant select, insert, update, delete on public.bar_sets to authenticated;
+revoke all on public.bar_sets from anon;
+
+-- Private bucket; files live under <user_id>/...
+insert into storage.buckets (id, name, public) values ('market-data', 'market-data', false)
+  on conflict (id) do nothing;
+-- storage.objects belongs to Supabase, so the policy is only added when missing, never dropped.
+do $$ begin
+  if not exists (select 1 from pg_policies where schemaname = 'storage' and tablename = 'objects' and policyname = 'own market data') then
+    create policy "own market data" on storage.objects for all to authenticated
+      using (bucket_id = 'market-data' and (storage.foldername(name))[1] = (select auth.uid())::text)
+      with check (bucket_id = 'market-data' and (storage.foldername(name))[1] = (select auth.uid())::text);
+  end if;
+end $$;
+
 -- Tell the API about the new tables straight away.
 notify pgrst, 'reload schema';
 
@@ -422,5 +458,7 @@ from (values
   ('playbook_examples', to_regclass('public.playbook_examples') is not null),
   ('daily_reviews', to_regclass('public.daily_reviews') is not null),
   ('backtest_sessions', to_regclass('public.backtest_sessions') is not null),
-  ('trades.backtest_session_id', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trades' and column_name = 'backtest_session_id'))
+  ('trades.backtest_session_id', exists (select 1 from information_schema.columns where table_schema = 'public' and table_name = 'trades' and column_name = 'backtest_session_id')),
+  ('bar_sets', to_regclass('public.bar_sets') is not null),
+  ('market-data storage', exists (select 1 from storage.buckets where id = 'market-data'))
 ) as c(t, ok);

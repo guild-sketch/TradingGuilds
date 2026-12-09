@@ -65,6 +65,17 @@ async function Session({ params }: { params: Promise<{ id: string }> }) {
       <div className="space-y-8">
         <SessionHeader session={session} />
 
+        {session.status === "open" && (
+          <Link href={`/backtest/${session.id}/replay`}
+            className="flex items-center justify-between border border-ice/40 bg-ice/10 px-5 py-4 transition-colors hover:border-ice">
+            <span>
+              <span className="block font-display text-[11px] uppercase tracking-[0.18em] text-ice-light">Bar replay</span>
+              <span className="text-sm text-muted">Step through your NinjaTrader data on two timeframes and trade it from the chart. Trades log here automatically.</span>
+            </span>
+            <span className="font-display text-lg text-ice-light">›</span>
+          </Link>
+        )}
+
         {session.status === "open" ? (
           <BacktestLogger sessionId={session.id} lockedInstrument={session.instrument} startDay={session.period_start} checklistItems={checklistItems} />
         ) : (
