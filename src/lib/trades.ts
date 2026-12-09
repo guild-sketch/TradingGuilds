@@ -126,5 +126,9 @@ export function resultFor(t: Pick<TradeRow, "instrument" | "direction" | "contra
   );
 }
 
+/** When a trade's result was booked: its last exit time, or its entry time when exits have none. */
+export const closedAt = (t: { entry_time: string; trade_exits: { exit_time: string | null }[] }) =>
+  t.trade_exits.reduce((m, e) => (e.exit_time && e.exit_time > m ? e.exit_time : m), t.entry_time);
+
 export const money = (n: number) =>
   (n < 0 ? "-$" : "$") + Math.abs(n).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });

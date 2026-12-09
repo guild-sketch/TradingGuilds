@@ -1,5 +1,5 @@
 import type { TradeResult } from "./pnl";
-import { money, type TradeRow } from "./trades";
+import { closedAt, money, type TradeRow } from "./trades";
 
 // ---- Dates (plain YYYY-MM-DD strings, already in the app's time zone) ----
 
@@ -77,7 +77,7 @@ export function dayFlags(trades: DayTrade[], limits: Limits | null, labels: Reco
   if (max.max_daily_loss != null) {
     // A trade breaks the rule if the losses already booked when it was entered had hit the limit.
     // A trade counts as booked from its last exit time (or its entry time when exits have none).
-    const bookedAt = (d: DayTrade) => d.t.trade_exits.reduce((m, e) => (e.exit_time && e.exit_time > m ? e.exit_time : m), d.t.entry_time);
+    const bookedAt = (d: DayTrade) => closedAt(d.t);
     const after = ordered.find((d) => {
       const booked = ordered.filter((p) => p !== d && p.r.status !== "open" && p.t.entry_time <= d.t.entry_time && bookedAt(p) <= d.t.entry_time);
       return booked.reduce((sum, p) => sum + p.r.netPnl, 0) <= -max.max_daily_loss!;

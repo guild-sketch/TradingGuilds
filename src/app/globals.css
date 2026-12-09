@@ -14,6 +14,15 @@
   --color-ice-light: #60b0ff;
   --color-gain: #2fd6a0;
   --color-loss: #ff5a6a;
+  /* Charts. Profit/loss poles were checked for colour-blind separation on the dark surface
+     (deutan/protan ΔE 19), which green vs red doesn't reach; the midpoint is a neutral grey. */
+  --color-viz-pos: #009ceb;
+  --color-viz-neg: #ff5a6a;
+  --color-viz-mid: #2b2e31;
+  --color-viz-seq-lo: #0b2233;
+  --color-viz-seq-hi: #60b0ff;
+  --color-viz-grid: rgb(236 243 248 / 0.07);
+  --color-viz-axis: rgb(236 243 248 / 0.24);
   --font-sans: var(--font-inter), system-ui, sans-serif;
   --font-display: var(--font-orbitron), var(--font-inter), system-ui, sans-serif;
 }

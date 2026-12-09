@@ -17,6 +17,7 @@ export function Nav({ email }: { email?: string }) {
           <NavLink href="/resources">Resources</NavLink>
           {signedIn && <NavLink href="/journal">Journal</NavLink>}
           {signedIn && <NavLink href="/review">Review</NavLink>}
+          {signedIn && <NavLink href="/stats">Stats</NavLink>}
           {signedIn && <NavLink href="/playbook">Playbook</NavLink>}
         </nav>
         <div className="flex items-center gap-6">
