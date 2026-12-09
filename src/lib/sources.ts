@@ -34,13 +34,16 @@ export async function getCalendar(): Promise<{ ok: boolean; events: CalendarEven
 export const NEWS_SOURCES = [
   { id: "marketwatch", name: "MarketWatch", url: "https://feeds.content.dowjones.io/public/rss/mw_topstories" },
   { id: "fed", name: "Federal Reserve", url: "https://www.federalreserve.gov/feeds/press_all.xml" },
-  { id: "yahoo", name: "Yahoo Finance", url: "https://finance.yahoo.com/news/rssindex" },
+  { id: "wsj", name: "WSJ Markets", url: "https://feeds.content.dowjones.io/public/rss/RSSMarketsMain" },
 ] as const;
 
 export async function getHeadlines(url: string, limit = 8): Promise<{ ok: boolean; items: FeedItem[] }> {
   "use cache";
   const xml = await get(url, "application/rss+xml, application/xml, text/xml");
-  const items = xml ? parseFeed(xml).slice(0, limit) : [];
+  // Newest first: some feeds (WSJ) aren't in date order
+  const items = (xml ? parseFeed(xml) : [])
+    .sort((a, b) => (b.published ?? "").localeCompare(a.published ?? ""))
+    .slice(0, limit);
   if (!items.length) {
     cacheLife("minutes");
     return { ok: false, items };
@@ -52,6 +55,7 @@ export async function getHeadlines(url: string, limit = 8): Promise<{ ok: boolea
 export interface VideoMeta {
   title: string;
   author: string;
+  authorUrl: string | null;
 }
 
 export async function getVideoMeta(url: string): Promise<VideoMeta | null> {
@@ -61,14 +65,15 @@ export async function getVideoMeta(url: string): Promise<VideoMeta | null> {
     const j = text ? JSON.parse(text) : null;
     if (j?.title) {
       cacheLife("weeks");
-      return { title: String(j.title), author: String(j.author_name ?? "") };
+      const authorUrl = typeof j.author_url === "string" && j.author_url.startsWith("https://www.youtube.com/") ? j.author_url : null;
+      return { title: String(j.title), author: String(j.author_name ?? ""), authorUrl };
     }
   } catch {}
   cacheLife("hours");
   return null;
 }
 
-export async function getChannelUploads(url: string, limit = 3): Promise<FeedItem[]> {
+export async function getChannelUploads(url: string, limit = 4): Promise<FeedItem[]> {
   "use cache";
   const ref = channelRef(url);
   let id = ref?.id ?? null;

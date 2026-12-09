@@ -112,22 +112,26 @@ function SectionTitle({ children }: { children: React.ReactNode }) {
 
 async function VideoCard({ r }: { r: Row }) {
   const id = videoId(r.url)!;
-  const meta = r.title && r.author ? null : await getVideoMeta(r.url);
+  const meta = await getVideoMeta(r.url); // cached for weeks; also gives the channel link
   const title = r.title ?? meta?.title ?? "YouTube video";
   const author = r.author ?? meta?.author ?? "";
   return (
-    <a href={r.url} target="_blank" rel="noreferrer" className="group flex flex-1 flex-col">
-      <div className="relative aspect-video overflow-hidden bg-ink">
+    <div className="group flex flex-1 flex-col">
+      <a href={r.url} target="_blank" rel="noreferrer" className="relative block aspect-video overflow-hidden bg-ink">
         {/* eslint-disable-next-line @next/next/no-img-element */}
         <img src={thumbnail(id)} alt="" loading="lazy" className="h-full w-full object-cover opacity-85 transition-opacity group-hover:opacity-100" />
         <span className="absolute bottom-2 right-2 bg-black/80 px-2 py-0.5 font-display text-[9px] uppercase tracking-widest">▶ Watch</span>
-      </div>
+      </a>
       <div className="flex-1 p-4">
-        <h3 className="text-sm font-medium leading-snug group-hover:text-ice-light">{title}</h3>
-        {author && <p className="mt-1 text-xs text-subtle">{author}</p>}
+        <a href={r.url} target="_blank" rel="noreferrer" className="text-sm font-medium leading-snug hover:text-ice-light">{title}</a>
+        {author && (
+          meta?.authorUrl ? (
+            <a href={meta.authorUrl} target="_blank" rel="noreferrer" className="mt-1 block text-xs text-subtle hover:text-ice-light">{author} · Channel ↗</a>
+          ) : <p className="mt-1 text-xs text-subtle">{author}</p>
+        )}
         {r.note && <p className="mt-2 text-sm text-muted">{r.note}</p>}
       </div>
-    </a>
+    </div>
   );
 }
 
@@ -138,6 +142,7 @@ async function ChannelCard({ r }: { r: Row }) {
       <div className="font-display text-[9px] uppercase tracking-[0.2em] text-ice">Channel</div>
       <a href={r.url} target="_blank" rel="noreferrer" className="mt-1 text-lg font-semibold hover:text-ice-light">{r.title ?? r.url}</a>
       {r.note && <p className="mt-2 text-sm text-muted">{r.note}</p>}
+      <a href={r.url} target="_blank" rel="noreferrer" className="mt-3 inline-block w-fit border border-ice/60 px-3 py-1.5 font-display text-[9px] uppercase tracking-widest text-ice-light transition-colors hover:bg-ice hover:text-fg">Visit channel ↗</a>
       {uploads.length > 0 && (
         <>
           <div className="mt-4 font-display text-[9px] uppercase tracking-[0.2em] text-subtle">Latest uploads</div>
@@ -163,8 +168,8 @@ function LinkCard({ r }: { r: Row }) {
   try { host = new URL(r.url).hostname.replace(/^www\./, ""); } catch {}
   return (
     <a href={r.url} target="_blank" rel="noreferrer" className="group flex flex-1 flex-col p-4">
-      <div className="font-display text-[9px] uppercase tracking-[0.2em] text-ice">{host}</div>
-      <h3 className="mt-1 text-sm font-medium group-hover:text-ice-light">{r.title}</h3>
+      <div className="font-display text-[9px] uppercase tracking-[0.2em] text-ice">{r.author ?? host}</div>
+      <h3 className="mt-1 text-sm font-medium group-hover:text-ice-light">{r.title} ↗</h3>
       {r.note && <p className="mt-2 text-sm text-muted">{r.note}</p>}
     </a>
   );
