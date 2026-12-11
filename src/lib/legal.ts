@@ -5,9 +5,9 @@
 export const LEGAL = {
   site: "Trading Guild",
   /** The person or business that runs the site. Null until it's decided: pages show a draft notice. */
-  operator: null as string | null,
+  operator: "Stryder Bateman" as string | null,
   /** Where people send privacy and account requests. */
-  contact: null as string | null,
+  contact: "batemanstryder@gmail.com" as string | null,
   /** US state whose law governs the Terms. */
   state: "Arizona",
   effective: "December 11, 2026",
