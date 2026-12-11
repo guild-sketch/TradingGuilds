@@ -9,8 +9,9 @@ import { money } from "@/lib/trades";
 
 const ZONES = ["America/Phoenix", "America/Chicago", "America/New_York", "America/Los_Angeles", "UTC"];
 
-export function ImportForm() {
+export function ImportForm({ accounts = [] }: { accounts?: { id: string; name: string }[] }) {
   const [state, action, pending] = useActionState<ImportState, FormData>(importTrades, null);
+  const [accountId, setAccountId] = useState(accounts[0]?.id ?? "");
   const [zone, setZone] = useState(() => Intl.DateTimeFormat().resolvedOptions().timeZone);
   const [text, setText] = useState<string | null>(null);
   const [fileName, setFileName] = useState("");
@@ -32,6 +33,14 @@ export function ImportForm() {
           <input type="file" accept=".csv,text/csv" className="text-sm"
             onChange={async (e) => { const f = e.target.files?.[0]; if (f) { setFileName(f.name); setText(await f.text()); } }} />
         </label>
+        {accounts.length > 1 && (
+          <label className="block">
+            <span className="mb-1 block text-xs uppercase text-muted">Into account</span>
+            <select value={accountId} onChange={(e) => setAccountId(e.target.value)} className="rounded-sm border border-line-strong bg-ink px-3 py-2 text-sm">
+              {accounts.map((a) => <option key={a.id} value={a.id}>{a.name}</option>)}
+            </select>
+          </label>
+        )}
         <label className="block">
           <span className="mb-1 block text-xs uppercase text-muted">Times in the file are in</span>
           <select value={zone} onChange={(e) => setZone(e.target.value)} className="rounded-sm border border-line-strong bg-ink px-3 py-2 text-sm">
@@ -82,6 +91,7 @@ export function ImportForm() {
           {result.trades.length > 0 && (
             <form action={action}>
               <input type="hidden" name="trades" value={JSON.stringify(result.trades)} />
+              <input type="hidden" name="account_id" value={accountId} />
               <button disabled={pending} className="rounded-sm bg-ice px-6 py-2.5 font-display text-xs font-semibold uppercase tracking-widest hover:bg-ice-light disabled:opacity-50">
                 {pending ? "Importing…" : `Import ${result.trades.length} trades`}
               </button>

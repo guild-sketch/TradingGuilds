@@ -9,19 +9,20 @@ export function Nav({ email }: { email?: string }) {
   return (
     <header className="mb-10">
       <div className="flex flex-wrap items-center justify-between gap-4 pb-4">
-        <nav className="flex flex-wrap items-center gap-x-6 gap-y-2">
+        <nav className="flex flex-wrap items-center gap-x-4.5 gap-y-2">
           <Link href="/today" className="font-display text-base font-bold uppercase tracking-[0.25em]">
             Trading<span className="text-ice"> Guild</span>
           </Link>
           <NavLink href="/today">Today</NavLink>
           <NavLink href="/resources">Resources</NavLink>
           {signedIn && <NavLink href="/journal">Journal</NavLink>}
+          {signedIn && <NavLink href="/risk">Risk</NavLink>}
           {signedIn && <NavLink href="/review">Review</NavLink>}
           {signedIn && <NavLink href="/stats">Stats</NavLink>}
           {signedIn && <NavLink href="/backtest">Backtest</NavLink>}
           {signedIn && <NavLink href="/playbook">Playbook</NavLink>}
         </nav>
-        <div className="flex items-center gap-6">
+        <div className="flex items-center gap-4">
           {signedIn ? (
             <>
               <Link href="/journal/new" className="bg-ice px-4 py-2 font-display text-[11px] font-semibold uppercase tracking-widest transition-colors hover:bg-ice-light">

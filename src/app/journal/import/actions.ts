@@ -21,7 +21,13 @@ export async function importTrades(_: ImportState, formData: FormData): Promise<
     return { imported: 0, duplicates: 0, errors: [`Import at most ${MAX_PER_IMPORT} trades at a time.`] };
 
   const supabase = await createClient();
-  const { data: account } = await supabase.from("accounts").select("id").order("created_at").limit(1).maybeSingle();
+  // The chosen account if it's one of yours (row-level security hides anyone else's), else your first.
+  const chosen = String(formData.get("account_id") ?? "");
+  const { data: picked } = /^[0-9a-f-]{36}$/i.test(chosen)
+    ? await supabase.from("accounts").select("id").eq("id", chosen).maybeSingle()
+    : { data: null };
+  const { data: first } = picked ? { data: null } : await supabase.from("accounts").select("id").order("created_at").limit(1).maybeSingle();
+  const account = picked ?? first;
 
   const keys = incoming.map((t) => String(t.external_key ?? "")).filter(Boolean);
   const { data: existing } = await supabase.from("trades").select("external_key").in("external_key", keys);
@@ -54,5 +60,6 @@ export async function importTrades(_: ImportState, formData: FormData): Promise<
     imported = inserted.length;
   }
   revalidatePath("/journal");
+  revalidatePath("/risk");
   return { imported, duplicates, errors };
 }
