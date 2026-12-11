@@ -2,7 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { passwordProblem } from "@/lib/auth-helpers";
-import { TERMS_VERSION } from "@/lib/legal";
+import { EMAIL_SENDING, TERMS_VERSION } from "@/lib/legal";
 import { siteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
 
@@ -17,6 +17,8 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
   const pw = passwordProblem(password);
   if (pw) return { error: pw, email };
   if (fd.get("agree") !== "on") return { error: "Please confirm you are 18 or older and agree to the Terms and Privacy Policy.", email };
+  // Honeypot: people never see this field, simple bots fill it in.
+  if (String(fd.get("company") ?? "") !== "") return { error: "Couldn't create the account. Please try again.", email };
 
   const supabase = await createClient();
   const { data, error } = await supabase.auth.signUp({
@@ -30,11 +32,14 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
   if (error) {
     if (error.code === "signup_disabled") return { error: "Sign-ups are closed right now.", email };
     if (error.code === "weak_password") return { error: "Choose a stronger password.", email };
+    if (error.code === "user_already_exists" || error.code === "email_exists") return { error: "There's already an account with that email. Sign in instead.", email };
     if (error.code === "over_email_send_rate_limit" || error.status === 429) return { error: "Too many sign-ups just now. Please try again in a little while.", email };
     return { error: "Couldn't create the account. Please try again.", email };
   }
   // With email confirmation off, Supabase signs the new member straight in.
   if (data.session) redirect("/journal");
+  // Supabase still wants a confirmation email, which this site can't send yet.
+  if (!EMAIL_SENDING) return { error: "Your account was created but can't be opened yet. Please try again later.", email };
   // Otherwise the same message whether or not the address already had an account.
   return { done: `Check ${email} for a link to confirm your address, then sign in.` };
 }
@@ -42,6 +47,7 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
 export async function requestReset(_: AuthState, fd: FormData): Promise<AuthState> {
   const email = String(fd.get("email") ?? "").trim().toLowerCase();
   if (!EMAIL.test(email)) return { error: "Enter a valid email address.", email };
+  if (!EMAIL_SENDING) return { error: "Password reset by email isn't switched on yet.", email };
   const supabase = await createClient();
   const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await siteOrigin()}/auth/confirm?next=/reset-password` });
   if (error && (error.code === "over_email_send_rate_limit" || error.status === 429))
@@ -62,7 +68,7 @@ export async function setPassword(_: AuthState, fd: FormData): Promise<AuthState
   if (error) {
     if (error.code === "same_password") return { error: "That's your current password. Choose a new one." };
     if (error.code === "weak_password") return { error: "Choose a stronger password." };
-    if (error.code === "reauthentication_needed") return { error: "For safety, sign out and use “Forgot password” to set a new one." };
+    if (error.code === "reauthentication_needed") return { error: "For safety, sign out, sign in again, then change your password." };
     return { error: "Couldn't change the password. Please try again." };
   }
   if (fd.get("then") === "account") redirect("/account?notice=password");

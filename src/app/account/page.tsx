@@ -3,6 +3,7 @@ import Link from "next/link";
 import { Suspense } from "react";
 import { Notice } from "@/components/AuthCard";
 import { Nav } from "@/components/Nav";
+import { EMAIL_SENDING } from "@/lib/legal";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime } from "@/lib/time";
 import { PasswordForm } from "../reset-password/PasswordForm";
@@ -48,6 +49,7 @@ async function Account({ searchParams }: { searchParams: Promise<Record<string, 
         <section className={card}>
           <h2 className={heading}>Change password</h2>
           <div className="max-w-sm"><PasswordForm label="Change password" /></div>
+          {!EMAIL_SENDING && <p className="mt-3 max-w-sm text-xs text-subtle">There&apos;s no password reset by email yet, so keep your password in a password manager.</p>}
         </section>
 
         <section className={`${card} space-y-4 text-sm text-muted`}>

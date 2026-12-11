@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Contact, LegalPage, List, Section } from "@/components/LegalPage";
-import { LEGAL, operatorName } from "@/lib/legal";
+import { EMAIL_SENDING, LEGAL, operatorName } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Terms of Use · Trading Guild" };
 
@@ -32,6 +32,7 @@ export default function TermsPage() {
 
       <Section n={4} title="Your account">
         <p>Use a real email address you control and a strong password that you don&apos;t use elsewhere. One account is for one person. You are responsible for what happens under your account, so tell us straight away at <Contact /> if you think someone else has used it.</p>
+        {!EMAIL_SENDING && <p>We don&apos;t check email addresses at sign-up yet, and there is no password reset by email. Keep your password somewhere safe: if you lose it, we may not be able to give you back access to that account.</p>}
       </Section>
 
       <Section n={5} title="Your data">

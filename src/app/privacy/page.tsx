@@ -1,6 +1,6 @@
 import type { Metadata } from "next";
 import { Contact, LegalPage, List, Section } from "@/components/LegalPage";
-import { LEGAL, operatorName } from "@/lib/legal";
+import { EMAIL_SENDING, LEGAL, operatorName } from "@/lib/legal";
 
 export const metadata: Metadata = { title: "Privacy Policy · Trading Guild" };
 
@@ -28,7 +28,7 @@ export default function PrivacyPage() {
       <Section n={2} title="How we use it">
         <List items={[
           "to store your journal and show it to you, and to work out your stats;",
-          "to send account emails, such as confirming your address, resetting a password, or telling you about an important change to these policies;",
+          ...(EMAIL_SENDING ? ["to send account emails, such as confirming your address, resetting a password, or telling you about an important change to these policies;"] : []),
           "to keep the site secure, and to find and fix problems.",
         ]} />
         <p>We don&apos;t sell or rent your information, use it for advertising, or share it with data brokers.</p>
@@ -43,7 +43,7 @@ export default function PrivacyPage() {
         <List items={[
           <><b className="text-fg">Supabase</b>: database, sign-in and file storage.</>,
           <><b className="text-fg">Vercel</b>: hosting the website.</>,
-          <><b className="text-fg">An email delivery provider</b>: sending account emails, if email sign-up is enabled.</>,
+          ...(EMAIL_SENDING ? [<><b className="text-fg">An email delivery provider</b>: sending account emails.</>] : []),
         ]} />
         <p>Some pages show other people&apos;s content. Video thumbnails on the Resources page load from YouTube&apos;s servers, so Google can see your IP address when you view that page. Our server fetches the economic calendar and news headlines itself, so those providers don&apos;t see you unless you follow a link to them.</p>
       </Section>
