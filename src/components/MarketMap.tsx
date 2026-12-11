@@ -1,17 +1,18 @@
 import { FULL_AT, groupQuotes, tileColor, type EtfQuote } from "@/lib/etfs";
 import { getEtfQuotes } from "@/lib/sources";
 import { APP_TIMEZONE } from "@/lib/time";
-import { viewerEmail } from "@/lib/viewer";
+import { viewerIsAdmin } from "@/lib/viewer";
 
 const pct = (v: number) => `${v > 0 ? "+" : ""}${v.toFixed(2)}%`;
 const price = (v: number) => v.toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
 /**
- * Heat map of index, sector and cross-asset ETFs by today's % change. Shown only to the
- * signed-in owner: Finnhub's free key is for personal use, so the data isn't republished.
+ * Heat map of index, sector and cross-asset ETFs by today's % change. Shown only to the site's
+ * owner (the admin): Finnhub's free key is for personal use, so the data isn't shown to other
+ * members or visitors.
  */
 export async function MarketMap() {
-  if (!(await viewerEmail())) return null;
+  if (!(await viewerIsAdmin())) return null;
   const data = await getEtfQuotes();
 
   if (!data.ok) {

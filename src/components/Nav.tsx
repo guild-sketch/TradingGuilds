@@ -28,12 +28,13 @@ export function Nav({ email }: { email?: string }) {
               <Link href="/journal/new" className="bg-ice px-4 py-2 font-display text-[11px] font-semibold uppercase tracking-widest transition-colors hover:bg-ice-light">
                 + Log trade
               </Link>
-              <form action="/auth/signout" method="post">
-                <button className="text-xs text-subtle hover:text-fg" title={email}>Sign out</button>
-              </form>
+              <Link href="/account" className="text-xs text-subtle hover:text-fg" title={email}>Account</Link>
             </>
           ) : (
-            <Link href="/login" className={plain}>Sign in</Link>
+            <>
+              <Link href="/login" className={plain}>Sign in</Link>
+              <Link href="/signup" className="border border-ice/60 px-4 py-2 font-display text-[11px] font-semibold uppercase tracking-widest text-ice-light transition-colors hover:bg-ice hover:text-fg">Join free</Link>
+            </>
           )}
         </div>
       </div>

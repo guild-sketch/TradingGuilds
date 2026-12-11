@@ -112,7 +112,7 @@ async function Today() {
   );
 }
 
-/** Private to the signed-in owner; renders nothing for visitors. */
+/** Private to the site's owner; renders nothing for members and visitors. */
 async function MarketMapSection() {
   const map = await MarketMap();
   if (!map) return null;

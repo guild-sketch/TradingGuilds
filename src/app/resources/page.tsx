@@ -8,6 +8,7 @@ import { parseNtTime } from "@/lib/ninjatrader";
 import { getChannelUploads, getVideoMeta } from "@/lib/sources";
 import { createClient } from "@/lib/supabase/server";
 import { APP_TIMEZONE } from "@/lib/time";
+import { viewerIsAdmin } from "@/lib/viewer";
 import { thumbnail, videoId } from "@/lib/youtube";
 
 export const metadata: Metadata = {
@@ -35,7 +36,7 @@ async function Resources() {
     supabase.from("glossary_terms").select("id, term, definition, position").order("position").order("term"),
   ]);
   const email = claims?.claims?.email as string | undefined;
-  const editable = !!email;
+  const editable = !!email && (await viewerIsAdmin()); // the database enforces this too
   const rows = (res ?? []) as Row[];
 
   // Topics in the order of their first resource

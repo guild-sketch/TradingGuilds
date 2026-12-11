@@ -2,6 +2,9 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 import { SUPABASE_KEY, SUPABASE_URL } from "@/lib/supabase/env";
 
+const PUBLIC = new Set(["/today", "/resources", "/login", "/signup", "/forgot", "/terms", "/privacy", "/disclaimer"]);
+const SIGNED_OUT_ONLY = new Set(["/login", "/signup", "/forgot"]);
+
 // Refreshes the Supabase session on every request and keeps signed-out visitors on /login.
 export async function proxy(request: NextRequest) {
   let response = NextResponse.next({ request });
@@ -20,13 +23,14 @@ export async function proxy(request: NextRequest) {
   const signedIn = !!data?.claims;
   const path = request.nextUrl.pathname;
 
-  // Public pages: the resource guide and the daily page. Everything else needs a login.
-  const isPublic = path === "/today" || path === "/resources" || path === "/login";
+  // Public pages: the daily page, the resource guide, the legal pages, and the pages for signing
+  // in, signing up and resetting a password. Everything else needs a login.
+  const isPublic = PUBLIC.has(path) || path === "/auth/confirm";
   if (path === "/") return NextResponse.redirect(new URL("/today", request.url));
   if (!signedIn && !isPublic) {
     return NextResponse.redirect(new URL("/login", request.url));
   }
-  if (signedIn && path === "/login") {
+  if (signedIn && SIGNED_OUT_ONLY.has(path)) {
     return NextResponse.redirect(new URL("/journal", request.url));
   }
   return response;

@@ -1,26 +1,31 @@
-"use client";
+import type { Metadata } from "next";
+import Link from "next/link";
+import { Suspense } from "react";
+import { AuthCard, authLink, Notice } from "@/components/AuthCard";
+import { LoginForm } from "./LoginForm";
 
-import { useActionState } from "react";
-import { signIn } from "./actions";
+export const metadata: Metadata = { title: "Sign in · Trading Guild" };
 
-export default function LoginPage() {
-  const [error, action, pending] = useActionState(signIn, null);
+const NOTICES: Record<string, { tone: "info" | "error"; text: string }> = {
+  deleted: { tone: "info", text: "Your account and everything in it has been deleted." },
+  link: { tone: "error", text: "That link has expired, was already used, or was opened in a different browser. If you were confirming your email, try signing in. It may have worked." },
+};
+
+export default function LoginPage({ searchParams }: PageProps<"/login">) {
   return (
-    <main className="flex flex-1 items-center justify-center p-6">
-      <form action={action} className="w-full max-w-sm space-y-4 border border-line bg-glass p-8 backdrop-blur-md">
-        <h1 className="text-xl font-bold tracking-[0.25em]">Trading<span className="text-ice"> Guild</span></h1>
-        <div className="glow-rule" />
-        <p className="text-sm text-muted">Private. Sign in to see your log.</p>
-        <input name="email" type="email" required placeholder="Email" autoComplete="email"
-          className="w-full rounded-sm border border-line-strong bg-ink px-3 py-2 outline-none placeholder:text-subtle focus:border-ice" />
-        <input name="password" type="password" required placeholder="Password" autoComplete="current-password"
-          className="w-full rounded-sm border border-line-strong bg-ink px-3 py-2 outline-none placeholder:text-subtle focus:border-ice" />
-        {error && <p className="text-sm text-loss">{error}</p>}
-        <button disabled={pending}
-          className="w-full rounded-sm bg-ice px-3 py-2.5 font-display text-xs font-semibold uppercase tracking-widest hover:bg-ice-light disabled:opacity-50">
-          {pending ? "Signing in…" : "Sign in"}
-        </button>
-      </form>
-    </main>
+    <AuthCard
+      subtitle="Sign in to your journal."
+      footer={<>New here? <Link href="/signup" className={authLink}>Create a free account</Link></>}
+    >
+      <Suspense fallback={null}>
+        <LinkNotice searchParams={searchParams} />
+      </Suspense>
+      <LoginForm />
+    </AuthCard>
   );
+}
+
+async function LinkNotice({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const n = NOTICES[String((await searchParams).notice ?? "")];
+  return n ? <Notice tone={n.tone}>{n.text}</Notice> : null;
 }

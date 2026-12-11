@@ -7,13 +7,14 @@ A private trade log for MES and MNQ micro futures, built around the fractal mode
 
 ## Setup
 1. Create a Supabase project and run each file in `supabase/migrations/` in order, in its SQL editor. (Or run `supabase/setup-all.sql` instead: it sets up every migration in one go, adds only what is missing on a project that is already part-way there, and is safe to re-run. It is kept up to date as migrations are added.)
-2. In Supabase → Authentication, create your user, then turn off public sign-ups.
-3. Add the env vars in `.env.example` to the Vercel project (`NEXT_PUBLIC_TIMEZONE` is optional, default America/Phoenix; `FINNHUB_API_KEY` is optional and turns on the ETF market map).
-4. `npm install && npm run dev`. Tests: `npm test`.
+2. Sign up on the site (or create your user in Supabase → Authentication), then run `setup-all.sql` again: the first account becomes the site owner, who alone can edit Resources and see the ETF map. Set `LEGAL.operator` and `LEGAL.contact` in `src/lib/legal.ts` before opening sign-ups; until then the legal pages show a draft banner.
+3. In Supabase → Authentication → URL Configuration, set the Site URL to your domain and add `https://<your-domain>/auth/confirm` to the redirect URLs. For public sign-ups, set up a custom SMTP sender (Supabase's built-in sender only reaches your own team and is rate-limited).
+4. Add the env vars in `.env.example` to the Vercel project (`NEXT_PUBLIC_TIMEZONE` is optional, default America/Phoenix; `FINNHUB_API_KEY` is optional and turns on the ETF market map).
+5. `npm install && npm run dev`. Tests: `npm test`.
 
 ## Features
 - Public **Today** page: US economic calendar (Forex Factory weekly feed, cached hourly) in your time zone, plus RSS headlines.
-- Public **Resources** guide: YouTube videos and channels (latest uploads via YouTube's feed, no API key), glossary, MES/MNQ specs. Editable from the site when signed in.
+- Public **Resources** guide: YouTube videos and channels (latest uploads via YouTube's feed, no API key), glossary, MES/MNQ specs. Editable from the site by the site owner.
 - Trade log for MES/MNQ with up to 3 exits, live P&L and R, fractal model checklist, review tags.
 - Screenshots per trade (private storage; drop, click or paste).
 - NinjaTrader 8 Trades-tab CSV import with duplicate protection and a profit cross-check; CSV export.
@@ -24,4 +25,5 @@ A private trade log for MES and MNQ micro futures, built around the fractal mode
 - Private **Backtest** sessions: one question per session, a fast replay logger (context carries over between setups), results in R with likely ranges, an R curve, breakdowns by candle, bias, checklist and session, and a side-by-side with live trades. Backtest trades stay out of live stats and daily reviews.
 - Private **Bar replay**: upload NinjaTrader 1-minute exports (stored gzipped in a private bucket), step or play them bar by bar on a higher and a lower timeframe with nothing ahead of the cursor, and trade from the chart: stops and targets fill automatically (stop first when one minute touches both) and each trade logs to its backtest session. Charts use [TradingView Lightweight Charts](https://www.tradingview.com/lightweight-charts/) (Apache 2.0).
 - Private **Risk**: a size calculator (contracts from entry, stop and risk budget, fees included, held under the playbook's and the account's limits) and an account tracker for prop-firm rules: trailing (intraday or end-of-day) or static max loss, daily loss limit, consistency, contract cap, a daily close-by time and payout days. Includes a preset for Arctic Funding's Futures One Step rules as published on Dec 11, 2026; check the firm's site before relying on it.
-- Private **Market map** on Today: index, sector and cross-asset ETFs coloured by today's % change (Finnhub free tier, owner-only because its free data is for personal use).
+- **Accounts for anyone**: sign up with email and password (with an 18+ and terms checkbox), email confirmation, password reset, and an Account page to change the password, download trades as CSV, or delete the account and every file in it. Terms of Use, Privacy Policy and Risk Disclosure pages are linked from every page footer.
+- Private **Market map** on Today: index, sector and cross-asset ETFs coloured by today's % change (Finnhub free tier, shown only to the site owner because its free data is for personal use).
