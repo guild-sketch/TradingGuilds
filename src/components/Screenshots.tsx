@@ -3,6 +3,7 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { createClient } from "@/lib/supabase/client";
+import { uploadProblem } from "@/lib/storage-limits";
 
 type Shot = { id: string; storage_path: string; url: string | null; caption?: string | null };
 const MAX_BYTES = 10 * 1024 * 1024;
@@ -44,7 +45,7 @@ export function Screenshots({
       const ext = (f.type.split("/")[1] || "png").replace("jpeg", "jpg");
       const path = `${uid}/${folder}/${crypto.randomUUID()}.${ext}`;
       const up = await supabase.storage.from("screenshots").upload(path, f, { contentType: f.type });
-      if (up.error) { setError("Upload failed: " + up.error.message); continue; }
+      if (up.error) { setError(uploadProblem(up.error.message)); continue; }
       const row = await supabase.from(table).insert({ ...extra, storage_path: path });
       if (row.error) setError("Saved the image but not its record: " + row.error.message);
     }

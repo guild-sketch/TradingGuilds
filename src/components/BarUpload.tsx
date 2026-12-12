@@ -5,6 +5,7 @@ import { useMemo, useState } from "react";
 import { instrumentFromName, parseNinjaBars, serializeBars, type ParseResult } from "@/lib/bars";
 import { createClient } from "@/lib/supabase/client";
 import { fmtDateTime } from "@/lib/time";
+import { uploadProblem } from "@/lib/storage-limits";
 
 const MAX_BYTES = 150 * 1024 * 1024;
 const input = "w-full border border-line-strong bg-ink px-3 py-2 text-sm placeholder:text-subtle outline-none focus:border-ice";
@@ -54,7 +55,7 @@ export function BarUpload() {
     const path = `${uid}/${crypto.randomUUID()}.tgbars.gz`;
     const blob = await gzip(serializeBars(parsed.bars));
     const up = await supabase.storage.from("market-data").upload(path, blob, { contentType: "application/gzip" });
-    if (up.error) { setError("Upload failed: " + up.error.message); setBusy(false); return; }
+    if (up.error) { setError(uploadProblem(up.error.message)); setBusy(false); return; }
     const bars = parsed.bars;
     const row = await supabase.from("bar_sets").insert({
       instrument,

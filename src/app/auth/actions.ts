@@ -2,6 +2,7 @@
 
 import { redirect } from "next/navigation";
 import { passwordProblem } from "@/lib/auth-helpers";
+import { CAPTCHA_FAILED, captchaToken } from "@/lib/captcha";
 import { EMAIL_SENDING, TERMS_VERSION } from "@/lib/legal";
 import { siteOrigin } from "@/lib/site-origin";
 import { createClient } from "@/lib/supabase/server";
@@ -26,11 +27,13 @@ export async function signUp(_: AuthState, fd: FormData): Promise<AuthState> {
     password,
     options: {
       emailRedirectTo: `${await siteOrigin()}/auth/confirm?next=/journal`,
+      captchaToken: captchaToken(fd),
       data: { terms_version: TERMS_VERSION, accepted_terms_at: new Date().toISOString(), age_18_plus: true },
     },
   });
   if (error) {
     if (error.code === "signup_disabled") return { error: "Sign-ups are closed right now.", email };
+    if (error.code === "captcha_failed") return { error: CAPTCHA_FAILED, email };
     if (error.code === "weak_password") return { error: "Choose a stronger password.", email };
     if (error.code === "user_already_exists" || error.code === "email_exists") return { error: "There's already an account with that email. Sign in instead.", email };
     if (error.code === "over_email_send_rate_limit" || error.status === 429) return { error: "Too many sign-ups just now. Please try again in a little while.", email };
@@ -49,7 +52,7 @@ export async function requestReset(_: AuthState, fd: FormData): Promise<AuthStat
   if (!EMAIL.test(email)) return { error: "Enter a valid email address.", email };
   if (!EMAIL_SENDING) return { error: "Password reset by email isn't switched on yet.", email };
   const supabase = await createClient();
-  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await siteOrigin()}/auth/confirm?next=/reset-password` });
+  const { error } = await supabase.auth.resetPasswordForEmail(email, { redirectTo: `${await siteOrigin()}/auth/confirm?next=/reset-password`, captchaToken: captchaToken(fd) });
   if (error && (error.code === "over_email_send_rate_limit" || error.status === 429))
     return { error: "Too many requests just now. Please try again in a little while.", email };
   return { done: `If ${email} has an account, a reset link is on its way. Open it in this browser.` };

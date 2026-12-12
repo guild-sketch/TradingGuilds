@@ -4,6 +4,7 @@ import Link from "next/link";
 import { useActionState } from "react";
 import { signUp, type AuthState } from "@/app/auth/actions";
 import { authButton, authInput, authLink, Notice } from "@/components/AuthCard";
+import { Turnstile } from "@/components/Turnstile";
 import { MIN_PASSWORD } from "@/lib/auth-helpers";
 import { EMAIL_SENDING } from "@/lib/legal";
 
@@ -29,6 +30,7 @@ export function SignupForm() {
       <div aria-hidden="true" className="absolute -left-[9999px] h-px w-px overflow-hidden">
         <label>Company <input name="company" type="text" tabIndex={-1} autoComplete="off" /></label>
       </div>
+      <Turnstile pending={pending} />
       {state?.error && <p className="text-sm text-loss">{state.error}</p>}
       <button disabled={pending} className={authButton}>{pending ? "Creating account…" : "Create account"}</button>
     </form>

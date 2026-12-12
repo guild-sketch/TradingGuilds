@@ -59,9 +59,9 @@ export default function PrivacyPage() {
       <Section n={7} title="Your choices">
         <List items={[
           "See and correct your data at any time in the app.",
-          "Export your trades as a CSV file from the Journal or Account page.",
+          "Export your trades as a CSV file, or download a full copy of everything you've saved, from the Account page.",
           "Delete your account and data from the Account page.",
-          <>For anything else, such as a copy of all your data, email <Contact />. We will answer within 30 days.</>,
+          <>For anything else, email <Contact />. We will answer within 30 days.</>,
         ]} />
         <p>Depending on where you live, you may have further rights over your data. Contact us and we will honour them where they apply.</p>
       </Section>

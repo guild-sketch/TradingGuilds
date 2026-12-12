@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import { Contact, LegalPage, List, Section } from "@/components/LegalPage";
 import { EMAIL_SENDING, LEGAL, operatorName } from "@/lib/legal";
+import { STORAGE_QUOTA_MB } from "@/lib/storage-limits";
 
 export const metadata: Metadata = { title: "Terms of Use · Trading Guild" };
 
@@ -50,6 +51,7 @@ export default function TermsPage() {
           "upload malware, or material that is illegal or that you have no right to share;",
           "use the site to sell trading advice or signals to others.",
         ]} />
+        <p>Each account has {STORAGE_QUOTA_MB} MB for screenshots and market-data files, and single files have size limits. The site is free and shared, so we may change these limits.</p>
       </Section>
 
       <Section n={7} title="Other people's content">

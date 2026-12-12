@@ -4,6 +4,7 @@ import { Suspense } from "react";
 import { Notice } from "@/components/AuthCard";
 import { Nav } from "@/components/Nav";
 import { EMAIL_SENDING } from "@/lib/legal";
+import { megabytes, STORAGE_QUOTA_MB } from "@/lib/storage-limits";
 import { createClient } from "@/lib/supabase/server";
 import { fmtDateTime } from "@/lib/time";
 import { PasswordForm } from "../reset-password/PasswordForm";
@@ -26,7 +27,9 @@ const heading = "mb-3 font-display text-[11px] uppercase tracking-[0.18em] text-
 
 async function Account({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   const supabase = await createClient();
-  const [{ data: userData }, { data: admin }, sp] = await Promise.all([supabase.auth.getUser(), supabase.rpc("is_admin"), searchParams]);
+  const [{ data: userData }, { data: admin }, { data: used, error: usedError }, sp] = await Promise.all([
+    supabase.auth.getUser(), supabase.rpc("is_admin"), supabase.rpc("my_storage_used"), searchParams,
+  ]);
   const user = userData.user;
   const email = user?.email;
   const agreed = user?.user_metadata?.accepted_terms_at as string | undefined;
@@ -55,7 +58,11 @@ async function Account({ searchParams }: { searchParams: Promise<Record<string, 
         <section className={`${card} space-y-4 text-sm text-muted`}>
           <h2 className={heading}>Your data</h2>
           <p>Everything you log is private to your account. The database itself refuses to show it to anyone else.</p>
-          <p><Link href="/journal/export" className="text-ice-light hover:text-fg">Download your trades (CSV)</Link></p>
+          <ul className="space-y-1.5">
+            <li><a href="/account/backup" className="text-ice-light hover:text-fg">Download everything (JSON backup)</a> <span className="text-subtle">· every record you&apos;ve saved, in one file</span></li>
+            <li><Link href="/journal/export" className="text-ice-light hover:text-fg">Download your trades (CSV)</Link> <span className="text-subtle">· opens in a spreadsheet</span></li>
+          </ul>
+          {!usedError && typeof used === "number" && <StorageUse used={used} owner={admin === true} />}
           <p>
             Read the <Link href="/privacy" className="text-ice-light hover:text-fg">Privacy Policy</Link>, <Link href="/terms" className="text-ice-light hover:text-fg">Terms of Use</Link> and <Link href="/disclaimer" className="text-ice-light hover:text-fg">Risk Disclosure</Link>.
             {agreed && <> You agreed to the terms on {fmtDateTime(agreed, { dateStyle: "medium" })}.</>}
@@ -77,5 +84,19 @@ async function Account({ searchParams }: { searchParams: Promise<Record<string, 
         )}
       </section>
     </>
+  );
+}
+
+/** Screenshots and bar files against the member's share of the site's storage. */
+function StorageUse({ used, owner }: { used: number; owner: boolean }) {
+  if (owner) return <p>Files: {megabytes(used)} used <span className="text-subtle">(site owner, no cap)</span>.</p>;
+  const pct = Math.min(100, (used / (STORAGE_QUOTA_MB * 1024 * 1024)) * 100);
+  return (
+    <div>
+      <p>Files: {megabytes(used)} of {STORAGE_QUOTA_MB} MB used <span className="text-subtle">(screenshots and bar data)</span></p>
+      <div className="mt-1.5 h-1.5 max-w-xs bg-white/10" role="meter" aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(pct)} aria-label="Storage used">
+        <div className={pct >= 90 ? "h-full bg-loss" : "h-full bg-ice"} style={{ width: `${pct}%` }} />
+      </div>
+    </div>
   );
 }
